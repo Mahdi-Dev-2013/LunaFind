@@ -1,0 +1,3069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LunaFind</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%225%22%20y1%3D%225%22%20x2%3D%2243%22%20y2%3D%2243%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a78bfa%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235145cd%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M29.8%205.7a17.4%2017.4%200%201%200%2012.5%2027.9A15.2%2015.2%200%200%201%2029.8%205.7Z%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%2229.8%22%20cy%3D%2229.8%22%20r%3D%229.2%22%20fill%3D%22none%22%20stroke%3D%22url%28%23g%29%22%20stroke-width%3D%223.6%22%2F%3E%3Cpath%20d%3D%22m36.5%2036.5%207%207%22%20fill%3D%22none%22%20stroke%3D%22url%28%23g%29%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+
+<style>
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --text: #171923;
+  --muted: #73798a;
+  --border: #e2e6ef;
+  --accent: #6755e8;
+  --accent-soft: #eeebff;
+  --shadow: 0 12px 40px rgba(30,35,70,.07);
+}
+
+body.dark {
+  --bg: #101116;
+  --surface: #1a1c25;
+  --text: #f5f5fa;
+  --muted: #9a9dad;
+  --border: #303340;
+  --accent: #9a8aff;
+  --accent-soft: #292440;
+  --shadow: 0 12px 40px rgba(0,0,0,.2);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background .25s, color .25s;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 6%;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+.logo-icon {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+}
+.brand-name { color: var(--text); }
+
+
+.logo span {
+  color: var(--accent);
+}
+
+.theme-toggle {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px 15px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+main {
+  max-width: 850px;
+  margin: 95px auto 50px;
+  padding: 0 20px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 7vw, 62px);
+  letter-spacing: -3px;
+  margin-bottom: 12px;
+}
+
+.hero h1 span {
+  color: var(--accent);
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.search-wrapper {
+  position: relative;
+  z-index: 10;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 8px 10px 8px 19px;
+  box-shadow: var(--shadow);
+  transition: border .2s;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  padding: 13px 0;
+}
+
+.search-box input::placeholder {
+  color: var(--muted);
+}
+
+.search-btn {
+  background: var(--accent);
+  border: none;
+  color: white;
+  border-radius: 11px;
+  padding: 13px 21px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.search-btn:hover {
+  opacity: .85;
+}
+
+/* AUTOCOMPLETE */
+
+.suggestions {
+  display: none;
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  z-index: 20;
+}
+
+.suggestions.show {
+  display: block;
+}
+
+.suggestion-item {
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.suggestion-item:hover,
+.suggestion-item.selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.suggestion-icon {
+  color: var(--muted);
+}
+
+/* SEARCH TABS */
+
+.search-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  margin-bottom: 5px;
+}
+
+.tab {
+  padding: 9px 17px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.tab.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: bold;
+}
+
+/* QUICK LAUNCH */
+
+.quick-launch {
+  margin-top: 28px;
+}
+
+.section-label {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.quick-tile {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 17px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: .2s;
+  min-width: 0;
+}
+
+.quick-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.quick-icon {
+  font-size: 25px;
+  margin-bottom: 9px;
+}
+
+.quick-name {
+  font-size: 13px;
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edit-tile {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* HISTORY */
+
+.history {
+  margin-top: 28px;
+}
+
+.history-heading {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 20px;
+  padding: 8px 13px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* RESULTS */
+
+.results-section {
+  margin-top: 55px;
+  display: none;
+}
+
+.results-heading {
+  margin-bottom: 18px;
+  font-size: 17px;
+}
+
+.result-count {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 13px;
+  transition: transform .2s, border .2s;
+}
+
+.result-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.result-card a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.result-card h3 {
+  font-size: 18px;
+  margin-bottom: 7px;
+}
+
+.result-url {
+  color: #31976d;
+  font-size: 12px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.result-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* DIRECT WEBSITE */
+
+.direct-card {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.direct-card .tag,
+.answer-label {
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--accent);
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.direct-card h3 {
+  margin-bottom: 8px;
+}
+
+.direct-card p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 13px;
+}
+
+.direct-card a {
+  color: var(--accent);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* SMART ANSWER CARDS */
+
+.answer-card {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.answer-card h3 {
+  margin-bottom: 10px;
+}
+
+.answer-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.answer-value {
+  font-size: 29px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+
+.answer-meta {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.answer-card audio {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* IMAGE GRID */
+
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.image-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: .2s;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.image-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.image-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+  background: var(--accent-soft);
+}
+
+.image-card p {
+  padding: 11px;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* LIGHTBOX */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(8, 9, 15, .94);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.lightbox.open {
+  display: flex;
+}
+
+.lightbox-content {
+  width: min(950px, 100%);
+  text-align: center;
+  position: relative;
+}
+
+.lightbox-image {
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.lightbox-title {
+  color: white;
+  font-size: 17px;
+  margin: 15px 0;
+}
+
+.source-link {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  text-decoration: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.lightbox-close {
+  position: absolute;
+  right: 0;
+  top: -40px;
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+/* RELATED TOPICS */
+
+.related-section {
+  margin-top: 30px;
+  display: none;
+}
+
+.related-title {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 13px;
+}
+
+.related-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.related-pill {
+  padding: 9px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.related-pill:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* LOADING */
+
+.status {
+  text-align: center;
+  padding: 35px 10px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.spinner {
+  width: 25px;
+  height: 25px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin: 0 auto 12px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.ddg {
+  display: block;
+  text-align: center;
+  margin-top: 28px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.ddg:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* EDIT DIALOG */
+
+dialog {
+  width: min(400px, calc(100% - 35px));
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+dialog::backdrop {
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(3px);
+}
+
+dialog h2 {
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+
+.dialog-field {
+  margin-bottom: 14px;
+}
+
+.dialog-field label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.dialog-field input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+}
+
+.dialog-field input:focus {
+  border-color: var(--accent);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.dialog-actions button {
+  padding: 11px 17px;
+  border-radius: 9px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.dialog-actions .save {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 35px 15px;
+}
+
+@media(max-width: 550px) {
+  main {
+    margin-top: 65px;
+  }
+
+  .search-box {
+    gap: 6px;
+    padding-left: 12px;
+  }
+
+  .search-btn {
+    padding: 12px;
+  }
+
+  .hero h1 {
+    letter-spacing: -2px;
+  }
+
+  .quick-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .image-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .image-card img {
+    height: 180px;
+  }
+}
+
+
+/* LUNAFIND SMART TOOLS */
+.search-actions{display:flex;align-items:center;gap:7px}
+.icon-btn{border:0;background:transparent;color:var(--muted);font-size:20px;padding:7px;cursor:pointer;border-radius:9px}
+.icon-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.search-secondary{display:flex;gap:9px;margin-top:12px}
+.secondary-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:10px 15px;cursor:pointer;font-size:13px}
+.secondary-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tool-controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:13px}
+.tool-controls input,.tool-controls select{min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}
+.tool-controls input{flex:1}
+.tool-btn{border:0;border-radius:9px;background:var(--accent);color:white;padding:10px 14px;cursor:pointer;font-weight:600}
+.calc-display{width:100%;font-size:27px!important;text-align:right;font-variant-numeric:tabular-nums}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.calc-grid button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:13px 5px;font-size:16px;cursor:pointer}
+.calc-grid button:hover{border-color:var(--accent);color:var(--accent)}
+.color-preview{height:85px;border-radius:11px;border:1px solid var(--border);margin:12px 0}
+.color-values{display:grid;gap:7px;font-size:13px;color:var(--muted)}
+.timer-face{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;margin:12px 0}
+.book-card{display:flex;gap:15px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.book-cover{width:76px;height:110px;object-fit:cover;border-radius:5px;background:var(--accent-soft);flex-shrink:0}
+.book-info h3{font-size:16px;margin-bottom:7px}.book-info p{font-size:13px;color:var(--muted);line-height:1.5;margin:4px 0}
+.news-meta{font-size:12px;color:var(--muted);margin-top:8px}
+.color-input{width:52px!important;height:42px;padding:3px!important;flex:none!important}
+@media(max-width:550px){.search-actions{gap:2px}.search-box{flex-wrap:nowrap}.search-secondary{flex-wrap:wrap}.book-card{gap:11px}.book-cover{width:65px;height:96px}}
+
+
+/* GROQ AI ADDITIONS — matched to LunaFind theme */
+.header-actions{display:flex;align-items:center;gap:8px}
+.ai-settings-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 13px;border-radius:12px;cursor:pointer;font-size:13px}
+.ai-settings-btn:hover{border-color:var(--accent);color:var(--accent)}
+.ai-modal{width:min(440px,calc(100% - 28px));border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);padding:22px;box-shadow:var(--shadow)}
+.ai-modal::backdrop{background:rgba(8,10,18,.58);backdrop-filter:blur(3px)}
+.ai-modal h2{font-size:20px;margin-bottom:7px}
+.ai-modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:17px}
+.ai-field{display:grid;gap:7px;margin:14px 0}
+.ai-field label{font-size:13px;font-weight:700}
+.ai-model-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ai-model-tools button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:7px 10px;font-size:12px;cursor:pointer}
+.ai-model-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.ai-model-tools button:disabled{opacity:.55;cursor:wait}
+.ai-model-status{font-size:12px;color:var(--muted)}
+.ai-field input,.ai-field select,.ai-chat-input{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:12px;font:inherit;outline:none}
+.ai-field input:focus,.ai-field select:focus,.ai-chat-input:focus{border-color:var(--accent)}
+.ai-modal-actions{display:flex;justify-content:space-between;gap:9px;margin-top:18px}
+.ai-modal-actions button{border:1px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--surface);color:var(--text);cursor:pointer}
+.ai-modal-actions .ai-save{background:var(--accent);border-color:var(--accent);color:white}
+.ai-overview{border:1px solid var(--border);background:var(--surface);border-radius:15px;padding:15px;margin-bottom:15px;box-shadow:var(--shadow)}
+.ai-overview summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-weight:750}
+.ai-overview summary::-webkit-details-marker{display:none}
+.ai-spark{color:var(--accent);font-size:17px}
+.ai-overview-body{font-size:14px;line-height:1.65;margin-top:13px;color:var(--text)}
+.ai-overview-body p{margin:7px 0}
+.ai-md-heading{font-weight:700;line-height:1.35;margin:15px 0 6px;color:var(--text)}
+.ai-md-heading:first-child{margin-top:0}
+.ai-md-divider{border:0;border-top:1px solid var(--border);margin:14px 0;opacity:.8}
+.ai-overview-body ol,.ai-chat-msg ol{padding-left:22px;margin:7px 0}
+.ai-overview-body li,.ai-chat-msg li{margin:3px 0}
+.ai-inline-code{font-family:Consolas,monospace;font-size:.92em;padding:2px 5px;border:1px solid var(--border);border-radius:5px;background:var(--bg)}
+.ai-code-wrap{position:relative;margin:10px 0}
+.ai-code-wrap pre{padding:34px 12px 12px!important;margin:0!important;white-space:pre;overflow:auto}
+.ai-code-copy{position:absolute;right:7px;top:7px;z-index:1;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font:inherit;font-size:11px;padding:4px 8px;cursor:pointer}
+
+.ai-overview-body ul{padding-left:21px;margin:7px 0}
+.ai-overview-body pre{overflow:auto;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:9px;margin:9px 0}
+.ai-overview-body code{font-family:Consolas,monospace;font-size:12px}
+.ai-hint{font-size:12px;color:var(--muted);padding:11px 13px;border:1px dashed var(--border);border-radius:11px;margin:0 0 14px}
+.ai-error{color:#d45a5a;font-size:13px}
+.ai-chat{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+.ai-chat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.ai-chat-top h3{font-size:17px}
+.ai-chat-top button{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:7px 10px;border-radius:9px;cursor:pointer}
+.ai-chat-log{display:flex;flex-direction:column;gap:11px;max-height:480px;overflow:auto;padding:3px 1px 13px}
+.ai-chat-msg{max-width:92%;padding:12px 14px;border:1px solid var(--border);border-radius:13px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.ai-chat-msg.user{align-self:flex-end;background:var(--accent-soft);border-color:transparent}
+.ai-chat-msg.assistant{align-self:flex-start;background:var(--bg)}
+.ai-chat-msg p{margin:5px 0}.ai-chat-msg ul{padding-left:20px}.ai-chat-msg pre{white-space:pre-wrap;overflow:auto;background:var(--bg);padding:10px;border-radius:8px}
+.ai-chat-form{display:flex;gap:8px;align-items:flex-end}
+.ai-chat-input{resize:vertical;min-height:46px;max-height:130px;flex:1}
+.ai-chat-send{border:0;background:var(--accent);color:white;border-radius:10px;padding:12px 16px;cursor:pointer;font-weight:700}
+.ai-chat-send:disabled{opacity:.55;cursor:wait}
+@media(max-width:550px){header{gap:10px}.header-actions{gap:5px}.ai-settings-btn{padding:9px;font-size:12px}.theme-toggle{padding:9px;font-size:12px}}
+
+
+/* LUNAFIND LIVE + INTERNAL TOOLS */
+:root{--accent-rgb:103,85,232}
+body.accent-cyan{--accent:#0891b2;--accent-soft:#e0f7fc;--accent-rgb:8,145,178}body.dark.accent-cyan{--accent:#42c9e8;--accent-soft:#12323c}
+body.accent-mint{--accent:#059669;--accent-soft:#e2f8ef;--accent-rgb:5,150,105}body.dark.accent-mint{--accent:#34d399;--accent-soft:#12372c}
+body.accent-amber{--accent:#d97706;--accent-soft:#fff3d9;--accent-rgb:217,119,6}body.dark.accent-amber{--accent:#fbbf24;--accent-soft:#3b2d12}
+.live-strip{display:flex;align-items:center;justify-content:space-between;gap:13px;max-width:1000px;margin:-54px auto 28px;padding:14px 17px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.live-time,.live-weather{display:flex;flex-direction:column;gap:3px}.live-kicker,.internal-tag{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:800}.live-time strong{font-size:22px;font-variant-numeric:tabular-nums}.live-time span:last-child,.live-weather span:last-child{font-size:12px;color:var(--muted)}.live-weather{flex-direction:row;align-items:center;gap:10px}.weather-symbol{font-size:30px}.live-weather strong{display:block;font-size:21px}.live-open,.command-pills button,.internal-top button{border:1px solid var(--border);background:var(--bg);color:var(--text);padding:9px 12px;border-radius:10px;cursor:pointer;font-size:12px}.live-open:hover,.command-pills button:hover,.internal-top button:hover{border-color:var(--accent);color:var(--accent)}
+.home-forecast{display:flex;gap:7px;align-items:center}.home-forecast span{font-size:11px;color:var(--muted);white-space:nowrap}.home-forecast b{font-size:12px;color:var(--text)}.home-city-edit{display:flex;gap:4px}.home-city-edit input{width:92px;min-width:0;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:7px;border-radius:8px;font:inherit;font-size:11px}.home-city-edit button{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:6px 8px;cursor:pointer}
+
+.command-pills{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:14px 0 28px}.command-pills button{border-radius:99px;padding:8px 13px}.custom-dials{margin:25px 0}.custom-dial-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.custom-dial{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 13px;border-radius:11px;text-decoration:none;font-size:13px}.custom-dial:hover{border-color:var(--accent)}
+.internal-page{margin:22px 0 45px;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}.internal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.internal-page h2{font-size:26px;letter-spacing:-.8px;margin-bottom:7px}.internal-sub{color:var(--muted);font-size:13px;margin-bottom:18px}.dashboard-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0}.world-clock,.tool-card,.forecast-day{border:1px solid var(--border);border-radius:13px;padding:12px;background:var(--bg)}.world-clock span,.world-clock small{display:block;color:var(--muted);font-size:11px}.world-clock strong{display:block;font-size:17px;margin:6px 0;font-variant-numeric:tabular-nums}.weather-panel{border:1px solid var(--border);border-radius:15px;padding:16px;margin:15px 0;background:var(--bg)}.weather-head{display:flex;align-items:center;gap:12px}.weather-big{font-size:42px}.weather-head strong{font-size:30px}.weather-meta{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:8px 0}.weather-city-row{display:flex;gap:8px;margin-top:12px}.weather-city-row input,.calc-display,.bookmark-add input{min-width:0;flex:1;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:11px;font:inherit}.weather-city-row button,.tool-btn,.calc-keys button,.game-controls button,.bookmark-add button{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 13px;border-radius:9px;cursor:pointer}.weather-city-row button,.tool-btn.primary{background:var(--accent);color:white;border-color:var(--accent)}.forecast-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.forecast-day{text-align:center}.forecast-day strong,.forecast-day span{display:block;margin:4px}.pomodoro{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.pomo-time{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums}.calc-wrap{max-width:460px;margin:auto}.calc-display{width:100%;font-size:25px;text-align:right;margin:12px 0}.calc-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.calc-keys button{font-size:15px;min-height:44px}.calc-keys button:hover,.tool-btn:hover,.game-controls button:hover{border-color:var(--accent);color:var(--accent)}.calc-history{margin-top:15px;color:var(--muted);font-size:12px;max-height:130px;overflow:auto}.calc-history div{padding:6px 0;border-bottom:1px solid var(--border)}.game-wrap{max-width:620px;margin:auto}.game-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#090b18;border:1px solid rgba(var(--accent-rgb),.45);border-radius:14px;margin:12px 0;touch-action:none}.game-hud{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.game-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.game-controls button{min-width:62px}.game-help{color:var(--muted);font-size:12px;margin-top:10px;text-align:center}.weather-result{border:1px solid var(--border);border-radius:15px;padding:15px;margin-bottom:15px;background:var(--surface)}
+.customize-modal{max-height:88vh;overflow:auto}.star-toggle{display:flex;align-items:center;gap:9px;font-size:13px;margin:16px 0}.star-toggle input{accent-color:var(--accent);width:17px;height:17px}.bookmark-editor{border-top:1px solid var(--border);padding-top:15px;margin-top:14px}.bookmark-editor h3{font-size:15px;margin-bottom:10px}.bookmark-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}.bookmark-row button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:7px;padding:5px 8px;cursor:pointer}.bookmark-add{display:grid;grid-template-columns:1fr 1.5fr auto;gap:7px;margin-top:12px}.bookmark-add input{width:100%;font-size:12px}.starry-layer{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .3s;background-image:radial-gradient(1px 1px at 8% 18%,rgba(255,255,255,.75) 50%,transparent 100%),radial-gradient(1px 1px at 25% 72%,rgba(255,255,255,.55) 50%,transparent 100%),radial-gradient(2px 2px at 68% 32%,rgba(190,174,255,.7) 50%,transparent 100%),radial-gradient(1px 1px at 88% 82%,rgba(255,255,255,.6) 50%,transparent 100%),radial-gradient(1px 1px at 53% 90%,rgba(255,255,255,.5) 50%,transparent 100%);background-size:320px 260px;animation:starDrift 55s linear infinite}body.dark.starry-on .starry-layer{opacity:.48}header,main,footer{position:relative;z-index:1}@keyframes starDrift{to{background-position:320px 260px}}
+@media(max-width:850px){.live-strip{margin:0 15px 24px;flex-wrap:wrap}.live-open{width:100%}.home-forecast{flex:1 1 100%;justify-content:center}.home-city-edit{flex:1}.home-city-edit input{flex:1}}@media(max-width:650px){.dashboard-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid .world-clock:last-child{grid-column:span 2}.bookmark-add{grid-template-columns:1fr}.internal-page{padding:13px}.weather-city-row{flex-wrap:wrap}.weather-city-row input{flex-basis:100%}}
+
+</style>
+</head>
+
+<body>
+<div class="starry-layer" aria-hidden="true"></div>
+
+<header>
+  <div class="logo">
+    <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="LunaFind icon">
+      <defs>
+        <linearGradient id="lunaGradient" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#a78bfa"/>
+          <stop offset="1" stop-color="#5145cd"/>
+        </linearGradient>
+      </defs>
+      <path d="M29.8 5.7a17.4 17.4 0 1 0 12.5 27.9A15.2 15.2 0 0 1 29.8 5.7Z" fill="url(#lunaGradient)"/>
+      <circle cx="29.8" cy="29.8" r="9.2" fill="none" stroke="url(#lunaGradient)" stroke-width="3.6"/>
+      <path d="m36.5 36.5 7 7" fill="none" stroke="url(#lunaGradient)" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <span class="brand-name">Luna<span>Find.</span></span>
+  </div>
+  <div class="header-actions">
+    <button class="ai-settings-btn" id="aiSettingsButton" type="button">✦ AI Settings</button>
+    <button class="ai-settings-btn" id="customizeButton" type="button">◉ Customize</button>
+    <button class="theme-toggle" id="themeToggle">☾ Dark mode</button>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>Search <span>Everything.</span></h1>
+    <p>A smarter search experience, powered by Luna AI.</p>
+  </section>
+
+  <section class="live-strip" id="homeLiveStrip" aria-label="Live dashboard">
+    <div class="live-time"><span class="live-kicker">LOCAL TIME</span><strong id="homeClock">--:--:--</strong><span id="homeDate">Loading date…</span></div>
+    <div class="live-weather"><span class="weather-symbol" id="homeWeatherIcon">☁</span><div><strong id="homeWeatherTemp">--°</strong><span id="homeWeatherText">Loading local weather…</span><span id="homeWeatherWind">Wind -- km/h</span></div></div>
+    <div class="home-forecast" id="homeForecast"><span>3-day forecast loading…</span></div>
+    <div class="home-city-edit"><input id="homeCityInput" aria-label="Weather city" placeholder="City" value="Serdang"><button type="button" id="homeCityGo">↻</button></div>
+    <button class="live-open" type="button" data-open-page="live">Live dashboard ↗</button>
+  </section>
+
+  <div class="search-wrapper">
+
+    <form class="search-box" id="searchForm">
+      <span>⌕</span>
+
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search with LunaFind..."
+        autocomplete="off"
+        aria-label="Search"
+      >
+
+      <div class="search-actions">
+        <button class="icon-btn" type="button" id="clearSearch" title="Clear search" aria-label="Clear search">×</button>
+        <button class="icon-btn" type="button" id="voiceSearch" title="Voice search" aria-label="Voice search">🎙</button>
+        <button class="search-btn" type="submit">Search</button>
+      </div>
+    </form>
+
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+  <div class="search-secondary">
+    <button class="secondary-btn" type="button" id="luckyButton">✦ I'm Feeling Lucky</button>
+  </div>
+  <nav class="command-pills" aria-label="LunaFind tools">
+    <button type="button" data-open-page="live">◷ lunafind://live</button>
+    <button type="button" data-open-page="calc">⌗ lunafind://calc</button>
+    <button type="button" data-open-page="game">✧ lunafind://game</button>
+  </nav>
+
+  <div class="search-tabs">
+    <button class="tab active" data-tab="all">All</button>
+    <button class="tab" data-tab="images">Images</button>
+    <button class="tab" data-tab="news">News</button>
+    <button class="tab" data-tab="books">Books</button>
+    <button class="tab" data-tab="ai">AI Mode</button>
+  </div>
+
+  <section class="quick-launch" id="quickLaunch">
+    <div class="section-label">Quick launch</div>
+    <div class="quick-grid" id="quickGrid"></div>
+  </section>
+
+  <section class="custom-dials" id="customDials" aria-label="Your shortcuts" hidden>
+    <div class="section-label">Your speed dial</div><div class="custom-dial-grid" id="customDialGrid"></div>
+  </section>
+
+  <section class="internal-page" id="internalPage" hidden>
+    <div class="internal-top"><button type="button" id="internalBack">← Back to LunaFind</button><span class="internal-tag">LUNAFIND TOOLS</span></div>
+    <div id="internalContent"></div>
+  </section>
+
+  <section class="history" id="historySection">
+    <div class="history-heading">Recent searches</div>
+    <div class="chips" id="historyChips"></div>
+  </section>
+
+  <section class="results-section" id="resultsSection">
+
+    <div class="results-heading">
+      <h2 id="resultsTitle">Search results</h2>
+      <div class="result-count" id="resultCount"></div>
+    </div>
+
+    <div id="smartAnswerContainer"></div>
+    <div id="resultsContainer"></div>
+    <div id="searchStatus"></div>
+
+    <section class="related-section" id="relatedSection">
+      <div class="related-title">People also search for</div>
+      <div class="related-pills" id="relatedPills"></div>
+    </section>
+
+    <div id="fallbackContainer"></div>
+
+  </section>
+
+</main>
+
+<footer>
+  LunaFind — Built with HTML, CSS & JavaScript.
+  <br><br>
+  Search results powered by Wikipedia.
+  <br><span style="font-size:11px;color:var(--muted)">Groq requests run directly from this browser. Keep your API key private on shared devices.</span>
+</footer>
+
+<!-- LIGHTBOX -->
+
+<div class="lightbox" id="lightbox" role="dialog"
+  aria-modal="true" aria-label="Image preview">
+
+  <div class="lightbox-content">
+
+    <button class="lightbox-close" id="lightboxClose"
+      aria-label="Close lightbox">×</button>
+
+    <img class="lightbox-image" id="lightboxImage" alt="">
+
+    <div class="lightbox-title" id="lightboxTitle"></div>
+
+    <a class="source-link" id="sourceLink"
+      target="_blank" rel="noopener noreferrer">
+      View Source Page ↗
+    </a>
+
+  </div>
+
+</div>
+
+<!-- QUICK LAUNCH EDIT DIALOG -->
+
+<dialog id="editDialog">
+
+  <h2>Edit shortcut</h2>
+
+  <form id="editForm">
+
+    <div class="dialog-field">
+      <label for="siteName">Website name</label>
+      <input id="siteName" maxlength="30" required>
+    </div>
+
+    <div class="dialog-field">
+      <label for="siteURL">Website URL</label>
+      <input id="siteURL" type="text" required>
+    </div>
+
+    <div class="dialog-field">
+      <label for="siteIcon">Icon (emoji)</label>
+      <input id="siteIcon" maxlength="8" placeholder="🌐">
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" id="cancelEdit">Cancel</button>
+      <button type="submit" class="save">Save</button>
+    </div>
+
+  </form>
+</dialog>
+
+<dialog class="ai-modal" id="aiSettingsModal">
+  <form id="aiSettingsForm">
+    <h2>✦ AI Settings</h2>
+    <p>Connect your own Groq API key to enable AI Overviews and AI Mode. Your key is stored in this browser's localStorage.</p>
+    <div class="ai-field">
+      <label for="groqApiKey">Groq API key</label>
+      <input id="groqApiKey" type="password" placeholder="gsk_..." autocomplete="off" spellcheck="false">
+    </div>
+    <div class="ai-field">
+      <label for="groqModel">Model</label>
+      <select id="groqModel">
+        <option value="openai/gpt-oss-20b">openai/gpt-oss-20b — Fastest</option>
+        <option value="openai/gpt-oss-120b">openai/gpt-oss-120b — Best reasoning</option>
+        <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b</option>
+      </select>
+      <div class="ai-model-tools">
+        <button type="button" id="refreshGroqModels" hidden>↻ Refresh Models</button>
+        <span class="ai-model-status" id="groqModelsStatus" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="ai-modal-actions">
+      <button type="button" id="clearGroqKey">Clear Key</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" id="closeAiSettings">Cancel</button>
+        <button type="submit" class="ai-save">Save</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="ai-modal customize-modal" id="customizeModal">
+  <form id="customizeForm">
+    <h2>◉ Customize LunaFind</h2>
+    <p>Personalize your accent, background, and home-screen shortcuts. Your choices stay in this browser.</p>
+    <div class="ai-field"><label for="accentChoice">Accent color</label><select id="accentChoice"><option value="purple">Luna Purple</option><option value="cyan">Cosmic Cyan</option><option value="mint">Emerald Mint</option><option value="amber">Solar Amber</option></select></div>
+    <label class="star-toggle"><input id="starryToggle" type="checkbox"> <span>Starry Night animated background (dark theme)</span></label>
+    <div class="bookmark-editor"><h3>Speed-Dial Bookmarks</h3><div id="bookmarkList"></div>
+      <div class="bookmark-add"><input id="bookmarkName" placeholder="Name" maxlength="28"><input id="bookmarkUrl" placeholder="https://example.com" type="url"><button type="button" id="addBookmark">＋ Add</button></div>
+    </div>
+    <div class="ai-modal-actions"><button type="button" id="closeCustomize">Close</button><button type="submit" class="ai-save">Save changes</button></div>
+  </form>
+</dialog>
+
+<script>
+
+// ==============================
+// ELEMENTS
+// ==============================
+
+const searchInput = document.getElementById("searchInput");
+const searchForm = document.getElementById("searchForm");
+const resultsSection = document.getElementById("resultsSection");
+const resultsContainer = document.getElementById("resultsContainer");
+const searchStatus = document.getElementById("searchStatus");
+const resultsTitle = document.getElementById("resultsTitle");
+const resultCount = document.getElementById("resultCount");
+const fallbackContainer = document.getElementById("fallbackContainer");
+const smartAnswerContainer = document.getElementById("smartAnswerContainer");
+const historyChips = document.getElementById("historyChips");
+const historySection = document.getElementById("historySection");
+const themeToggle = document.getElementById("themeToggle");
+const quickGrid = document.getElementById("quickGrid");
+const quickLaunch = document.getElementById("quickLaunch");
+const suggestions = document.getElementById("suggestions");
+const relatedSection = document.getElementById("relatedSection");
+const relatedPills = document.getElementById("relatedPills");
+
+let currentRequest = 0;
+let currentTab = "all";
+let currentQuery = "";
+let currentController = null;
+
+let suggestionTimer = null;
+let suggestionController = null;
+let suggestionItems = [];
+let selectedSuggestion = -1;
+let aiChatMessages = [];
+let aiChatBusy = false;
+const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_KEY_STORAGE = "lunafind-groq-api-key";
+const LEGACY_GROQ_KEY_STORAGE = "spark-groq-api-key";
+const GROQ_MODEL_STORAGE = "lunafind-groq-model";
+const LEGACY_GROQ_MODEL_STORAGE = "spark-groq-model";
+const aiSettingsModal = document.getElementById("aiSettingsModal");
+const groqApiKeyInput = document.getElementById("groqApiKey");
+const groqModelSelect = document.getElementById("groqModel");
+
+function getGroqSettings() {
+  const key = localStorage.getItem(GROQ_KEY_STORAGE) || localStorage.getItem(LEGACY_GROQ_KEY_STORAGE) || "";
+  const model = localStorage.getItem(GROQ_MODEL_STORAGE) || localStorage.getItem(LEGACY_GROQ_MODEL_STORAGE) || "openai/gpt-oss-20b";
+  // Migrate legacy saved settings without making users re-enter their key.
+  if (key && !localStorage.getItem(GROQ_KEY_STORAGE)) localStorage.setItem(GROQ_KEY_STORAGE, key);
+  if (localStorage.getItem(GROQ_MODEL_STORAGE) === null && localStorage.getItem(LEGACY_GROQ_MODEL_STORAGE)) {
+    localStorage.setItem(GROQ_MODEL_STORAGE, model);
+  }
+  return { key, model };
+}
+function openAiSettings() {
+  const settings = getGroqSettings();
+  groqApiKeyInput.value = settings.key;
+  document.getElementById("refreshGroqModels").hidden = !settings.key;
+  document.getElementById("groqModelsStatus").textContent = "";
+  if ([...groqModelSelect.options].some(option => option.value === settings.model)) {
+    groqModelSelect.value = settings.model;
+  } else {
+    groqModelSelect.value = "openai/gpt-oss-20b";
+  }
+  aiSettingsModal.showModal();
+}
+
+async function refreshGroqModels() {
+  const key = groqApiKeyInput.value.trim() || getGroqSettings().key;
+  const button = document.getElementById("refreshGroqModels");
+  const status = document.getElementById("groqModelsStatus");
+  if (!key) {
+    status.textContent = "Add and save your API key first.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Loading models…";
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/models", {
+      method: "GET",
+      headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = data?.error?.message || ("HTTP " + response.status);
+      throw new Error(response.status === 401 ? "Groq rejected this API key. Check it and try again." : detail);
+    }
+    const excluded = /(whisper|orpheus|speech|transcri|tts|asr|stt|embed|rerank|prompt-guard)/i;
+    const models = (Array.isArray(data.data) ? data.data : [])
+      .filter(model => model && typeof model.id === "string" && model.id && model.active !== false)
+      .filter(model => !excluded.test(model.id))
+      .filter(model => Number(model.context_window || 0) > 0 && Number(model.max_completion_tokens || 0) > 0)
+      .sort((a, b) => a.id.localeCompare(b.id));
+    if (!models.length) throw new Error("No active chat models were returned for this key.");
+    const previous = groqModelSelect.value || getGroqSettings().model;
+    groqModelSelect.replaceChildren();
+    models.forEach(model => {
+      const option = document.createElement("option");
+      option.value = model.id;
+      option.textContent = model.id;
+      groqModelSelect.appendChild(option);
+    });
+    groqModelSelect.value = models.some(model => model.id === previous)
+      ? previous
+      : (models.some(model => model.id === "openai/gpt-oss-20b") ? "openai/gpt-oss-20b" : models[0].id);
+    status.textContent = "Loaded " + models.length + " active chat model" + (models.length === 1 ? "." : "s.");
+  } catch (error) {
+    status.textContent = "Could not refresh: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+document.getElementById("refreshGroqModels").addEventListener("click", refreshGroqModels);
+document.getElementById("aiSettingsButton").addEventListener("click", openAiSettings);
+document.getElementById("closeAiSettings").addEventListener("click", () => aiSettingsModal.close());
+document.getElementById("clearGroqKey").addEventListener("click", () => {
+  localStorage.removeItem(GROQ_KEY_STORAGE);
+  localStorage.removeItem(GROQ_MODEL_STORAGE);
+  groqApiKeyInput.value = "";
+  groqModelSelect.innerHTML = '<option value="openai/gpt-oss-20b">openai/gpt-oss-20b — Fastest</option><option value="openai/gpt-oss-120b">openai/gpt-oss-120b — Best reasoning</option><option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b</option>';
+  groqModelSelect.value = "openai/gpt-oss-20b";
+  document.getElementById("refreshGroqModels").hidden = true;
+  document.getElementById("groqModelsStatus").textContent = "";
+  aiSettingsModal.close();
+});
+document.getElementById("aiSettingsForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const key = groqApiKeyInput.value.trim();
+  if (key && !key.startsWith("gsk_")) {
+    groqApiKeyInput.setCustomValidity("Groq API keys usually begin with gsk_.");
+    groqApiKeyInput.reportValidity();
+    groqApiKeyInput.setCustomValidity("");
+    return;
+  }
+  if (key) localStorage.setItem(GROQ_KEY_STORAGE, key);
+  else localStorage.removeItem(GROQ_KEY_STORAGE);
+  localStorage.setItem(GROQ_MODEL_STORAGE, groqModelSelect.value || "openai/gpt-oss-20b");
+  aiSettingsModal.close();
+  if (currentTab === "all" && currentQuery) performSearch(currentQuery);
+});
+aiSettingsModal.addEventListener("click", event => {
+  if (event.target === aiSettingsModal) aiSettingsModal.close();
+});
+
+function escapeAiHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+function formatAiInline(value) {
+  let out = escapeAiHtml(value);
+  const code = [];
+  out = out.replace(/`([^`]+)`/g, (_, content) => {
+    const token = "\u0000CODE" + code.length + "\u0000";
+    code.push("<code class=\"ai-inline-code\">" + content + "</code>");
+    return token;
+  });
+  out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  out = out.replace(/\u0000CODE(\d+)\u0000/g, (_, index) => code[Number(index)]);
+  return out;
+}
+function formatAiMarkdown(markdown) {
+  const lines = String(markdown ?? "").replace(/\r\n?/g, "\n").split("\n");
+  const html = [];
+  let paragraph = [];
+  let listType = null;
+  let listItems = [];
+  let inCode = false;
+  let codeLines = [];
+  let codeLang = "";
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      html.push("<p>" + paragraph.map(formatAiInline).join(" ") + "</p>");
+      paragraph = [];
+    }
+  };
+  const flushList = () => {
+    if (!listType) return;
+    html.push("<" + listType + ">" + listItems.map(item => "<li>" + formatAiInline(item) + "</li>").join("") + "</" + listType + ">");
+    listType = null; listItems = [];
+  };
+  const flushCode = () => {
+    const code = codeLines.join("\n");
+    const langClass = codeLang && /^[a-z0-9_-]+$/i.test(codeLang) ? ' class="language-' + codeLang + '"' : "";
+    html.push('<div class="ai-code-wrap"><button type="button" class="ai-code-copy" data-copy-code="' + escapeAiHtml(code) + '">Copy</button><pre><code' + langClass + '>' + escapeAiHtml(code) + '</code></pre></div>');
+    codeLines = []; codeLang = "";
+  };
+  for (const line of lines) {
+    if (inCode) {
+      if (/^\s*```/.test(line)) { flushCode(); inCode = false; }
+      else codeLines.push(line);
+      continue;
+    }
+    const fence = line.match(/^\s*```\s*([\w-]*)\s*$/);
+    if (fence) { flushParagraph(); flushList(); inCode = true; codeLang = fence[1] || ""; continue; }
+    if (/^\s*(---+|___+|\*\*\*+)\s*$/.test(line)) { flushParagraph(); flushList(); html.push("<hr class=\"ai-md-divider\">"); continue; }
+    const heading = line.match(/^\s*(#{2,3})\s+(.+?)\s*#*\s*$/);
+    if (heading) {
+      flushParagraph(); flushList();
+      const tag = heading[1].length === 2 ? "h3" : "h4";
+      html.push("<" + tag + " class=\"ai-md-heading\">" + formatAiInline(heading[2]) + "</" + tag + ">");
+      continue;
+    }
+    const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+    const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (unordered || ordered) {
+      flushParagraph();
+      const nextType = unordered ? "ul" : "ol";
+      if (listType && listType !== nextType) flushList();
+      listType = nextType; listItems.push((unordered || ordered)[1]);
+      continue;
+    }
+    if (!line.trim()) { flushParagraph(); flushList(); continue; }
+    flushList(); paragraph.push(line.trim());
+  }
+  if (inCode) flushCode();
+  flushParagraph(); flushList();
+  return html.join("");
+}
+document.addEventListener("click", async event => {
+  const button = event.target.closest(".ai-code-copy");
+  if (!button) return;
+  const code = button.getAttribute("data-copy-code") || "";
+  try {
+    await navigator.clipboard.writeText(code);
+    button.textContent = "Copied";
+    setTimeout(() => { button.textContent = "Copy"; }, 1400);
+  } catch (_) {
+    button.textContent = "Copy unavailable";
+  }
+});
+async function callGroq(messages, options = {}) {
+  const settings = getGroqSettings();
+  if (!settings.key) throw new Error("Add your Groq API key in AI Settings first.");
+  const response = await fetch(GROQ_ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + settings.key,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: options.model || settings.model || "openai/gpt-oss-20b",
+      messages,
+      temperature: options.temperature ?? 0.6,
+      max_tokens: options.max_tokens ?? 4096
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = data?.error?.message || ("HTTP " + response.status);
+    if (response.status === 401) throw new Error("Groq rejected this API key. Check it in AI Settings.");
+    if (response.status === 429) throw new Error("Groq rate limit or usage limit reached. Please wait and try again.");
+    throw new Error("Groq request failed: " + detail);
+  }
+  return data?.choices?.[0]?.message?.content || "No response was returned.";
+}
+function showAiHint() {
+  if (getGroqSettings().key) return;
+  const hint = document.createElement("div");
+  hint.className = "ai-hint";
+  hint.textContent = "✦ Add your free Groq API key in AI Settings to enable AI Overviews.";
+  smartAnswerContainer.appendChild(hint);
+}
+async function generateAiOverview(query, results, requestId) {
+  const settings = getGroqSettings();
+  if (!settings.key) { showAiHint(); return; }
+  const toPlainText = value => {
+    const node = document.createElement("div");
+    node.innerHTML = String(value || "");
+    return (node.textContent || node.innerText || "").replace(/\s+/g, " ").trim();
+  };
+  const details = results.slice(0, 3).map(item => ({
+    title: toPlainText(item.title),
+    snippet: toPlainText(item.snippet)
+  }));
+  const detailsText = details.map((item, i) => (i + 1) + ". " + item.title + (item.snippet ? " — " + item.snippet : "")).join("\n");
+  const card = document.createElement("details");
+  card.className = "ai-overview";
+  card.open = true;
+  const summary = document.createElement("summary");
+  summary.innerHTML = '<span class="ai-spark">✦</span> AI Overview <span style="margin-left:auto;color:var(--muted);font-size:12px;font-weight:400">Groq · click to collapse</span>';
+  const body = document.createElement("div");
+  body.className = "ai-overview-body";
+  body.textContent = "Generating a quick overview…";
+  card.append(summary, body);
+  smartAnswerContainer.appendChild(card);
+  try {
+    const answer = await callGroq([
+      {role:"system",content:"Answer the user's search query directly, clearly, and concisely in 2–3 sentences plus 3 short bullet points. Use the provided search snippets as helpful context when relevant, and use your own general knowledge to give a complete, helpful answer whenever the snippets are brief or don't directly cover a 'how-to' question. Never apologize or mention 'provided snippets'."},
+      {role:"user",content:"Search query: "+query+"\n\nTop search results:\n"+detailsText+"\n\nWrite a grounded overview."}
+    ], {max_tokens:4096, temperature:0.6, model: settings.model || "openai/gpt-oss-20b"});
+    if (requestId !== currentRequest) return;
+    body.innerHTML = formatAiMarkdown(answer);
+  } catch (error) {
+    if (requestId !== currentRequest) return;
+    body.innerHTML = '<p class="ai-error">' + escapeAiHtml(error.message) + '</p>';
+  }
+}
+function renderAiChat() {
+  resultsTitle.textContent = "Luna AI Mode";
+  resultCount.textContent = getGroqSettings().key ? "Powered by Groq" : "Set up Groq in AI Settings";
+  resultsContainer.replaceChildren();
+  smartAnswerContainer.replaceChildren();
+  relatedSection.style.display = "none";
+  fallbackContainer.replaceChildren();
+  const panel = document.createElement("section");
+  panel.className = "ai-chat";
+  const top = document.createElement("div"); top.className = "ai-chat-top";
+  const heading = document.createElement("h3"); heading.textContent = "✦ Ask Luna AI";
+  const clear = document.createElement("button"); clear.type = "button"; clear.textContent = "Clear chat";
+  const log = document.createElement("div"); log.className = "ai-chat-log"; log.id = "aiChatLog";
+  const form = document.createElement("form"); form.className = "ai-chat-form";
+  const input = document.createElement("textarea"); input.className = "ai-chat-input"; input.rows = 1; input.placeholder = "Ask a follow-up question…";
+  const send = document.createElement("button"); send.className = "ai-chat-send"; send.type = "submit"; send.textContent = "Send";
+  top.append(heading, clear); form.append(input, send); panel.append(top, log, form); resultsContainer.appendChild(panel);
+  function paint() {
+    log.replaceChildren();
+    if (!aiChatMessages.length) {
+      const welcome = document.createElement("div"); welcome.className = "ai-chat-msg assistant";
+      welcome.textContent = "Ask a question to start a conversation. Your chat stays in this page until you clear it.";
+      log.appendChild(welcome);
+    }
+    aiChatMessages.forEach(message => {
+      const bubble = document.createElement("div"); bubble.className = "ai-chat-msg " + message.role;
+      bubble.innerHTML = message.role === "assistant" ? formatAiMarkdown(message.content) : escapeAiHtml(message.content);
+      log.appendChild(bubble);
+    });
+    log.scrollTop = log.scrollHeight;
+  }
+  clear.addEventListener("click", () => { aiChatMessages = []; paint(); });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text || aiChatBusy) return;
+    aiChatMessages.push({role:"user",content:text});
+    input.value = ""; aiChatBusy = true; send.disabled = true; send.textContent = "…"; paint();
+    const pending = {role:"assistant",content:"Thinking…"}; aiChatMessages.push(pending); paint();
+    try {
+      const conversation = aiChatMessages.slice(0,-1).map(m => ({role:m.role,content:m.content}));
+      const answer = await callGroq([
+        {role:"system",content:"You are Luna AI, a helpful and accurate assistant. Format answers clearly using concise paragraphs, **bold** emphasis, bullet points, and fenced code blocks when useful. Do not claim to have browsed unless search snippets are provided."},
+        ...conversation
+      ], {max_tokens:4096,temperature:0.6});
+      pending.content = answer;
+    } catch (error) { pending.content = "Error: " + error.message; }
+    aiChatBusy = false; send.disabled = false; send.textContent = "Send"; paint(); input.focus();
+  });
+  paint();
+  if (currentQuery && !aiChatMessages.length) {
+    input.value = currentQuery;
+    input.focus();
+  }
+}
+
+// ==============================
+// THEME
+// ==============================
+
+function setTheme(dark) {
+
+  document.body.classList.toggle("dark", dark);
+
+  themeToggle.textContent =
+    dark ? "☀ Light mode" : "☾ Dark mode";
+
+  localStorage.setItem(
+    "spark-theme",
+    dark ? "dark" : "light"
+  );
+
+}
+
+setTheme(localStorage.getItem("spark-theme") === "dark");
+
+themeToggle.addEventListener("click", () => {
+  setTheme(!document.body.classList.contains("dark"));
+});
+
+// ==============================
+// KEYBOARD SHORTCUT
+// ==============================
+
+document.addEventListener("keydown", event => {
+
+  if (
+    event.key === "/" &&
+    !["INPUT", "TEXTAREA"].includes(
+      document.activeElement.tagName
+    ) &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey
+  ) {
+    event.preventDefault();
+    searchInput.focus();
+  }
+
+  if (event.key === "Escape") {
+    searchInput.blur();
+    closeSuggestions();
+    closeLightbox();
+  }
+
+});
+
+// ==============================
+// AUTOCOMPLETE
+// ==============================
+
+function closeSuggestions() {
+
+  suggestions.classList.remove("show");
+  selectedSuggestion = -1;
+
+}
+
+function renderSuggestions(items) {
+
+  suggestions.replaceChildren();
+
+  suggestionItems = items;
+  selectedSuggestion = -1;
+
+  if (!items.length) {
+    closeSuggestions();
+    return;
+  }
+
+  items.slice(0, 5).forEach((item, index) => {
+
+    const row = document.createElement("div");
+
+    row.className = "suggestion-item";
+    row.setAttribute("role", "option");
+
+    const icon = document.createElement("span");
+
+    icon.className = "suggestion-icon";
+    icon.textContent = "⌕";
+
+    const label = document.createElement("span");
+
+    label.textContent = item;
+
+    row.append(icon, label);
+
+    row.addEventListener("mousedown", event => {
+      event.preventDefault();
+      chooseSuggestion(item);
+    });
+
+    suggestions.appendChild(row);
+
+  });
+
+  suggestions.classList.add("show");
+
+}
+
+function highlightSuggestion() {
+
+  const rows = suggestions.querySelectorAll(
+    ".suggestion-item"
+  );
+
+  rows.forEach((row, index) => {
+
+    row.classList.toggle(
+      "selected",
+      index === selectedSuggestion
+    );
+
+  });
+
+}
+
+async function fetchSuggestions(query) {
+
+  if (suggestionController) {
+    suggestionController.abort();
+  }
+
+  suggestionController = new AbortController();
+
+  const url =
+    "https://en.wikipedia.org/w/api.php" +
+    "?action=opensearch" +
+    "&search=" + encodeURIComponent(query) +
+    "&limit=5" +
+    "&namespace=0" +
+    "&format=json" +
+    "&origin=*";
+
+  try {
+
+    const response = await fetch(url, {
+      signal: suggestionController.signal
+    });
+
+    if (!response.ok) {
+      throw new Error("Suggestion request failed");
+    }
+
+    const data = await response.json();
+
+    if (searchInput.value.trim() !== query) return;
+
+    renderSuggestions(data[1] || []);
+
+  } catch (error) {
+
+    if (error.name !== "AbortError") {
+      closeSuggestions();
+    }
+
+  }
+
+}
+
+searchInput.addEventListener("input", () => {
+
+  clearTimeout(suggestionTimer);
+
+  const query = searchInput.value.trim();
+
+  if (!query) {
+    closeSuggestions();
+    return;
+  }
+
+  suggestionTimer = setTimeout(() => {
+    fetchSuggestions(query);
+  }, 250);
+
+});
+
+searchInput.addEventListener("keydown", event => {
+
+  if (!suggestions.classList.contains("show")) return;
+
+  if (event.key === "ArrowDown") {
+
+    event.preventDefault();
+
+    selectedSuggestion = Math.min(
+      selectedSuggestion + 1,
+      suggestionItems.length - 1
+    );
+
+    highlightSuggestion();
+
+  } else if (event.key === "ArrowUp") {
+
+    event.preventDefault();
+
+    selectedSuggestion = Math.max(
+      selectedSuggestion - 1,
+      0
+    );
+
+    highlightSuggestion();
+
+  } else if (event.key === "Enter" && selectedSuggestion >= 0) {
+
+    event.preventDefault();
+
+    chooseSuggestion(
+      suggestionItems[selectedSuggestion]
+    );
+
+  }
+
+});
+
+function chooseSuggestion(query) {
+
+  searchInput.value = query;
+
+  closeSuggestions();
+
+  performSearch(query);
+
+}
+
+document.addEventListener("click", event => {
+
+  if (!event.target.closest(".search-wrapper")) {
+    closeSuggestions();
+  }
+
+});
+
+// ==============================
+// SEARCH TABS
+// ==============================
+
+document.querySelectorAll(".tab").forEach(tab => {
+
+  tab.addEventListener("click", () => {
+
+    currentTab = tab.dataset.tab;
+
+    document.querySelectorAll(".tab").forEach(button => {
+
+      button.classList.toggle(
+        "active",
+        button === tab
+      );
+
+    });
+
+    if (currentTab === "ai") {
+      resultsSection.style.display = "block";
+      quickLaunch.style.display = "none";
+      historySection.style.display = "none";
+      renderAiChat();
+    } else if (currentQuery) {
+      performSearch(currentQuery);
+    }
+
+  });
+
+});
+
+// ==============================
+// SEARCH HISTORY
+// ==============================
+
+function getHistory() {
+
+  try {
+
+    const history = JSON.parse(
+      localStorage.getItem("spark-history") || "[]"
+    );
+
+    return Array.isArray(history) ? history : [];
+
+  } catch {
+    return [];
+  }
+
+}
+
+function saveHistory(query) {
+
+  let history = getHistory();
+
+  history = history.filter(
+    item => item.toLowerCase() !== query.toLowerCase()
+  );
+
+  history.unshift(query);
+
+  history = history.slice(0, 8);
+
+  localStorage.setItem(
+    "spark-history",
+    JSON.stringify(history)
+  );
+
+  renderHistory();
+
+}
+
+function renderHistory() {
+
+  const history = getHistory();
+
+  historyChips.replaceChildren();
+
+  historySection.style.display =
+    history.length ? "block" : "none";
+
+  history.forEach(query => {
+
+    const chip = document.createElement("button");
+
+    chip.className = "chip";
+    chip.textContent = query;
+
+    chip.addEventListener("click", () => {
+
+      searchInput.value = query;
+      performSearch(query);
+
+    });
+
+    historyChips.appendChild(chip);
+
+  });
+
+}
+
+renderHistory();
+
+// ==============================
+// QUICK LAUNCH
+// ==============================
+
+const defaultSites = [
+  {
+    name: "YouTube",
+    url: "https://www.youtube.com",
+    icon: "▶️"
+  },
+  {
+    name: "Wikipedia",
+    url: "https://www.wikipedia.org",
+    icon: "📚"
+  },
+  {
+    name: "GitHub",
+    url: "https://github.com",
+    icon: "💻"
+  },
+  {
+    name: "DuckDuckGo",
+    url: "https://duckduckgo.com",
+    icon: "🦆"
+  }
+];
+
+function getSites() {
+
+  try {
+
+    const saved = localStorage.getItem("spark-sites");
+
+    if (!saved) return defaultSites;
+
+    const parsed = JSON.parse(saved);
+
+    if (
+      !Array.isArray(parsed) ||
+      parsed.length !== 4 ||
+      !parsed.every(site =>
+        site &&
+        typeof site.name === "string" &&
+        typeof site.url === "string" &&
+        typeof site.icon === "string"
+      )
+    ) return defaultSites;
+
+    return parsed;
+
+  } catch {
+    return defaultSites;
+  }
+
+}
+
+let sites = getSites();
+let editingIndex = -1;
+
+function renderQuickLaunch() {
+
+  quickGrid.replaceChildren();
+
+  sites.forEach((site, index) => {
+
+    const tile = document.createElement("div");
+
+    tile.className = "quick-tile";
+
+    const icon = document.createElement("div");
+    icon.className = "quick-icon";
+    icon.textContent = site.icon;
+
+    const name = document.createElement("div");
+    name.className = "quick-name";
+    name.textContent = site.name;
+
+    const edit = document.createElement("button");
+    edit.className = "edit-tile";
+    edit.textContent = "✎";
+    edit.title = "Edit shortcut";
+
+    edit.addEventListener("click", event => {
+
+      event.stopPropagation();
+      openEditDialog(index);
+
+    });
+
+    tile.addEventListener("click", () => {
+
+      window.open(
+        site.url,
+        "_blank",
+        "noopener,noreferrer"
+      );
+
+    });
+
+    tile.append(icon, name, edit);
+
+    quickGrid.appendChild(tile);
+
+  });
+
+}
+
+renderQuickLaunch();
+
+function openEditDialog(index) {
+
+  editingIndex = index;
+
+  const site = sites[index];
+
+  document.getElementById("siteName").value = site.name;
+  document.getElementById("siteURL").value = site.url;
+  document.getElementById("siteIcon").value = site.icon;
+
+  document.getElementById("editDialog").showModal();
+
+}
+
+document.getElementById("cancelEdit").addEventListener(
+  "click",
+  () => {
+    document.getElementById("editDialog").close();
+  }
+);
+
+document.getElementById("editForm").addEventListener(
+  "submit",
+  event => {
+
+    event.preventDefault();
+
+    const name =
+      document.getElementById("siteName").value.trim();
+
+    let url =
+      document.getElementById("siteURL").value.trim();
+
+    const icon =
+      document.getElementById("siteIcon").value.trim() || "🌐";
+
+    if (!name || !url) return;
+
+    if (!/^https?:\/\//i.test(url)) {
+      url = "https://" + url;
+    }
+
+    try {
+
+      const parsed = new URL(url);
+
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        throw new Error("Invalid URL");
+      }
+
+      sites[editingIndex] = {
+        name,
+        url: parsed.href,
+        icon
+      };
+
+      localStorage.setItem(
+        "spark-sites",
+        JSON.stringify(sites)
+      );
+
+      renderQuickLaunch();
+
+      document.getElementById("editDialog").close();
+
+    } catch {
+
+      alert("Please enter a valid website URL.");
+
+    }
+
+  }
+);
+
+// ==============================
+// DOMAIN DETECTION
+// ==============================
+
+function detectDomain(query) {
+
+  const input = query.trim();
+
+  const candidate = input
+    .replace(/^https?:\/\//i, "")
+    .replace(/^www\./i, "")
+    .split(/[/?#\s]/)[0];
+
+  const domainPattern =
+    /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;
+
+  if (!domainPattern.test(candidate)) return null;
+
+  const parts = candidate.split(".");
+
+  let url = input;
+
+  if (!/^https?:\/\//i.test(url)) {
+    url = "https://" + candidate;
+  }
+
+  try {
+
+    const parsed = new URL(url);
+
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      return null;
+    }
+
+    return {
+      domain: candidate,
+      url: parsed.href,
+      searchTerm: parts.slice(0, -1).join(" ")
+    };
+
+  } catch {
+    return null;
+  }
+
+}
+
+// ==============================
+// DIRECT WEBSITE CARD
+// ==============================
+
+function createDirectCard(info) {
+
+  const card = document.createElement("div");
+
+  card.className = "direct-card";
+
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.textContent = "DIRECT WEBSITE LINK";
+
+  const heading = document.createElement("h3");
+  heading.textContent = info.domain;
+
+  const description = document.createElement("p");
+  description.textContent =
+    "Open this website directly in a new tab.";
+
+  const link = document.createElement("a");
+
+  link.href = info.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Visit website →";
+
+  card.append(tag, heading, description, link);
+
+  resultsContainer.appendChild(card);
+
+}
+
+// ==============================
+// RESULT CARDS
+// ==============================
+
+function createResultCard(result) {
+
+  const card = document.createElement("article");
+
+  card.className = "result-card";
+
+  const heading = document.createElement("h3");
+
+  const link = document.createElement("a");
+
+  const url =
+    "https://en.wikipedia.org/wiki/" +
+    encodeURIComponent(result.title.replace(/ /g, "_"));
+
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = result.title;
+
+  heading.appendChild(link);
+
+  const urlText = document.createElement("div");
+
+  urlText.className = "result-url";
+  urlText.textContent = url;
+
+  const snippet = document.createElement("p");
+
+  const temporary = document.createElement("div");
+  temporary.innerHTML = result.snippet || "";
+
+  snippet.textContent =
+    temporary.textContent || "No description available.";
+
+  card.append(heading, urlText, snippet);
+
+  resultsContainer.appendChild(card);
+
+}
+
+// ==============================
+// IMAGE SEARCH
+// ==============================
+
+function openLightbox(image, title, source) {
+
+  document.getElementById("lightboxImage").src = image;
+
+  document.getElementById("lightboxImage").alt = title;
+
+  document.getElementById("lightboxTitle").textContent = title;
+
+  document.getElementById("sourceLink").href = source;
+
+  document.getElementById("lightbox").classList.add("open");
+
+  document.body.style.overflow = "hidden";
+
+  document.getElementById("lightboxClose").focus();
+
+}
+
+function closeLightbox() {
+
+  document.getElementById("lightbox").classList.remove("open");
+
+  document.body.style.overflow = "";
+
+}
+
+document.getElementById("lightboxClose").addEventListener(
+  "click",
+  closeLightbox
+);
+
+document.getElementById("lightbox").addEventListener(
+  "click",
+  event => {
+
+    if (event.target.id === "lightbox") {
+      closeLightbox();
+    }
+
+  }
+);
+
+function createImageCard(page) {
+
+  const thumbnail = page.thumbnail;
+
+  if (!thumbnail?.source) return false;
+
+  const source =
+    "https://en.wikipedia.org/?curid=" + page.pageid;
+
+  const card = document.createElement("article");
+
+  card.className = "image-card";
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-label", "Preview " + page.title);
+
+  const img = document.createElement("img");
+
+  img.src = thumbnail.source;
+  img.alt = page.title;
+  img.loading = "lazy";
+
+  const title = document.createElement("p");
+
+  title.textContent = page.title;
+
+  card.append(img, title);
+
+  const open = () => {
+    openLightbox(
+      thumbnail.source,
+      page.title,
+      source
+    );
+  };
+
+  card.addEventListener("click", open);
+
+  card.addEventListener("keydown", event => {
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      open();
+    }
+
+  });
+
+  resultsContainer.appendChild(card);
+
+  return true;
+
+}
+
+async function searchImages(query, requestId) {
+
+  const url =
+    "https://en.wikipedia.org/w/api.php" +
+    "?action=query" +
+    "&generator=search" +
+    "&gsrsearch=" + encodeURIComponent(query) +
+    "&gsrnamespace=0" +
+    "&gsrlimit=30" +
+    "&prop=pageimages" +
+    "&piprop=thumbnail" +
+    "&pithumbsize=400" +
+    "&format=json" +
+    "&origin=*";
+
+  const response = await fetch(url, {
+    signal: currentController.signal
+  });
+
+  if (!response.ok) {
+    throw new Error("Image API request failed");
+  }
+
+  const data = await response.json();
+
+  if (requestId !== currentRequest) return;
+
+  const pages = Object.values(data.query?.pages || {});
+
+  resultsContainer.replaceChildren();
+  resultsContainer.classList.add("image-grid");
+
+  const available = pages.filter(
+    page => page.thumbnail?.source
+  );
+
+  if (!available.length) {
+
+    resultCount.textContent = "No images found";
+
+    searchStatus.textContent =
+      "No matching Wikipedia page thumbnails found.";
+
+    return;
+
+  }
+
+  let displayed = 0;
+
+  available.forEach(page => {
+    if (createImageCard(page)) displayed++;
+  });
+
+  resultCount.textContent =
+    displayed + " images found";
+
+}
+
+// ==============================
+// DICTIONARY
+// ==============================
+
+async function searchDictionary(word, requestId) {
+
+  const url =
+    "https://api.dictionaryapi.dev/api/v2/entries/en/" +
+    encodeURIComponent(word);
+
+  try {
+
+    const response = await fetch(url, {
+      signal: currentController.signal
+    });
+
+    if (!response.ok) {
+      return false;
+    }
+
+    const data = await response.json();
+
+    if (requestId !== currentRequest) return false;
+
+    const entry = data[0];
+
+    if (!entry) return false;
+
+    const card = document.createElement("div");
+
+    card.className = "answer-card";
+
+    const label = document.createElement("span");
+    label.className = "answer-label";
+    label.textContent = "DICTIONARY";
+
+    const heading = document.createElement("h3");
+    heading.textContent = entry.word;
+
+    const phonetic = document.createElement("div");
+    phonetic.className = "answer-meta";
+
+    phonetic.textContent =
+      entry.phonetic || "Pronunciation unavailable";
+
+    card.append(label, heading, phonetic);
+
+    const audioURL =
+      entry.phonetics?.find(item => item.audio)?.audio;
+
+    if (audioURL) {
+
+      const audio = document.createElement("audio");
+
+      audio.controls = true;
+      audio.preload = "none";
+      audio.src = audioURL;
+
+      card.appendChild(audio);
+
+    }
+
+    let shown = 0;
+
+    for (const meaning of entry.meanings || []) {
+
+      for (const definition of meaning.definitions || []) {
+
+        const paragraph = document.createElement("p");
+
+        paragraph.style.marginTop = "10px";
+
+        paragraph.textContent =
+          meaning.partOfSpeech + ": " +
+          definition.definition;
+
+        card.appendChild(paragraph);
+        if (definition.synonyms?.length) {
+          const syn = document.createElement("p");
+          syn.textContent = "Synonyms: " + definition.synonyms.slice(0, 8).join(", ");
+          card.appendChild(syn);
+        }
+
+        shown++;
+
+        if (shown >= 3) break;
+
+      }
+
+      if (shown >= 3) break;
+
+    }
+
+    smartAnswerContainer.appendChild(card);
+
+    return true;
+
+  } catch (error) {
+
+    if (error.name !== "AbortError") {
+      console.error("Dictionary error:", error);
+    }
+
+    return false;
+
+  }
+
+}
+
+// ==============================
+// UNIT CONVERTER
+// ==============================
+
+function convertUnits(query) {
+
+  const match = query.trim().match(
+    /^(-?\d+(?:\.\d+)?)\s*(km|kilometers?|mi|miles?|kg|kilograms?|lbs?|pounds?|g|grams?|m|meters?|cm|centimeters?|mm|millimeters?|c|celsius|f|fahrenheit|l|liters?|ml|milliliters?)\s+to\s+(km|kilometers?|mi|miles?|kg|kilograms?|lbs?|pounds?|g|grams?|m|meters?|cm|centimeters?|mm|millimeters?|c|celsius|f|fahrenheit|l|liters?|ml|milliliters?)$/i
+  );
+
+  if (!match) return null;
+
+  const value = Number(match[1]);
+
+  const from = match[2].toLowerCase();
+  const to = match[3].toLowerCase();
+
+  const normalize = unit => {
+
+    const aliases = {
+      kilometer: "km",
+      kilometers: "km",
+      mile: "mi",
+      miles: "mi",
+      kilogram: "kg",
+      kilograms: "kg",
+      lb: "lbs",
+      pound: "lbs",
+      pounds: "lbs",
+      gram: "g",
+      grams: "g",
+      meter: "m",
+      meters: "m",
+      centimeter: "cm",
+      centimeters: "cm",
+      millimeter: "mm",
+      millimeters: "mm",
+      celsius: "c",
+      fahrenheit: "f",
+      liter: "l",
+      liters: "l",
+      milliliter: "ml",
+      milliliters: "ml"
+    };
+
+    return aliases[unit] || unit;
+
+  };
+
+  const a = normalize(from);
+  const b = normalize(to);
+
+  const factors = {
+    km: ["distance", 1000],
+    mi: ["distance", 1609.344],
+    m: ["distance", 1],
+    cm: ["distance", 0.01],
+    mm: ["distance", 0.001],
+
+    kg: ["mass", 1],
+    lbs: ["mass", 0.45359237],
+    g: ["mass", 0.001],
+
+    l: ["volume", 1],
+    ml: ["volume", 0.001]
+  };
+
+  let result;
+  let category;
+
+  if (a === "c" && b === "f") {
+    result = value * 9 / 5 + 32;
+    category = "temperature";
+  } else if (a === "f" && b === "c") {
+    result = (value - 32) * 5 / 9;
+    category = "temperature";
+  } else if (factors[a] && factors[b] &&
+    factors[a][0] === factors[b][0]) {
+
+    category = factors[a][0];
+
+    result =
+      value * factors[a][1] / factors[b][1];
+
+  } else {
+    return null;
+  }
+
+  if (!Number.isFinite(result)) return null;
+
+  return {
+    value,
+    from: a,
+    to: b,
+    result,
+    category
+  };
+
+}
+
+function showConversion(query) {
+
+  const conversion = convertUnits(query);
+
+  if (!conversion) return false;
+
+  const card = document.createElement("div");
+
+  card.className = "answer-card";
+
+  const label = document.createElement("span");
+  label.className = "answer-label";
+  label.textContent = "UNIT CONVERTER";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Conversion result";
+
+  const original = document.createElement("div");
+  original.className = "answer-meta";
+
+  original.textContent =
+    `${conversion.value} ${conversion.from} =`;
+
+  const answer = document.createElement("div");
+  answer.className = "answer-value";
+
+  answer.textContent =
+    Number(conversion.result.toPrecision(10)) +
+    " " + conversion.to;
+
+  card.append(label, heading, original, answer);
+
+  smartAnswerContainer.appendChild(card);
+
+  return true;
+
+}
+
+
+// ==============================
+// INTERACTIVE SMART TOOLS
+// ==============================
+const toolTimers = { interval:null, remaining:0, elapsed:0, running:false, startedAt:0 };
+let currencyRates = null;
+let currencyBase = "";
+let currencyTimer = null;
+
+function toolCard(label,title){
+  const card=document.createElement("div");
+  card.className="answer-card";
+  const tag=document.createElement("span");tag.className="answer-label";tag.textContent=label;
+  const h=document.createElement("h3");h.textContent=title;
+  card.append(tag,h);smartAnswerContainer.appendChild(card);return card;
+}
+function parseMathExpression(text){
+  const input=text.trim();
+  if(!/^[\d\s()+\-*/%.]+$/.test(input) || !/[+\-*/%]/.test(input)) return null;
+  let i=0;
+  function ws(){while(/\s/.test(input[i]||"")&&i<input.length)i++}
+  function primary(){ws();if(input[i]==="+"){i++;return primary()}if(input[i]==="-"){i++;return -primary()}
+    if(input[i]==="("){i++;const v=expr();ws();if(input[i++]!==")")throw Error();return v}
+    const m=input.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);if(!m)throw Error();i+=m[0].length;return Number(m[0]);}
+  function term(){let v=primary();while(true){ws();const op=input[i];if(!["*","/","%"].includes(op))break;i++;const n=primary();v=op==="*" ? v*n : op==="/" ? v/n : v%n;}return v;}
+  function expr(){let v=term();while(true){ws();const op=input[i];if(op!=="+"&&op!=="-")break;i++;const n=term();v=op==="+"?v+n:v-n;}return v;}
+  try{const result=expr();ws();return i===input.length&&Number.isFinite(result)?result:null}catch{return null}
+}
+function showCalculator(){
+  const card=toolCard("CALCULATOR","Interactive calculator");
+  const display=document.createElement("input");display.className="calc-display";display.value="0";display.readOnly=true;
+  const grid=document.createElement("div");grid.className="calc-grid";
+  const keys=["C","⌫","(",")","7","8","9","÷","4","5","6","×","1","2","3","−","0",".","%","+","="];
+  keys.forEach(k=>{const b=document.createElement("button");b.textContent=k;b.addEventListener("click",()=>{
+    if(k==="C")display.value="0";else if(k==="⌫")display.value=display.value.length>1?display.value.slice(0,-1):"0";
+    else if(k==="="){const v=parseMathExpression(display.value.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-"));display.value=v===null?"Error":String(Number(v.toPrecision(12)));}
+    else display.value=display.value==="0"&&/[0-9.]/.test(k)?k:display.value+k;
+  });grid.appendChild(b)});
+  card.append(display,grid);
+}
+function showColorPicker(initial="#3b82f6"){
+  const card=toolCard("COLOR PICKER","Choose a color");
+  const picker=document.createElement("input");picker.type="color";picker.className="color-input";picker.value=/^#[0-9a-f]{6}$/i.test(initial)?initial:"#3b82f6";
+  const preview=document.createElement("div");preview.className="color-preview";
+  const values=document.createElement("div");values.className="color-values";
+  function update(){const hex=picker.value;const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+    const rn=r/255,gn=g/255,bn=b/255,max=Math.max(rn,gn,bn),min=Math.min(rn,gn,bn),d=max-min;
+    let h=0,s=0,l=(max+min)/2;if(d){s=d/(1-Math.abs(2*l-1));if(max===rn)h=60*(((gn-bn)/d)%6);else if(max===gn)h=60*((bn-rn)/d+2);else h=60*((rn-gn)/d+4);if(h<0)h+=360}
+    preview.style.background=hex;values.replaceChildren();
+    [`HEX: ${hex.toUpperCase()}`,`RGB: ${r}, ${g}, ${b}`,`HSL: ${Math.round(h)}°, ${Math.round(s*100)}%, ${Math.round(l*100)}%`].forEach(t=>{const p=document.createElement("div");p.textContent=t;values.appendChild(p)});
+  }
+  picker.addEventListener("input",update);card.append(picker,preview,values);update();
+}
+function showUnitTool(conversion){
+  const card=toolCard("UNIT CONVERTER","Interactive conversion");
+  const row=document.createElement("div");row.className="tool-controls";
+  const amount=document.createElement("input");amount.type="number";amount.value=conversion.value;
+  const from=document.createElement("input");from.value=conversion.from;from.readOnly=true;
+  const to=document.createElement("input");to.value=conversion.to;
+  const result=document.createElement("div");result.className="answer-value";
+  function update(){const q=amount.value+" "+from.value+" to "+to.value;const c=convertUnits(q);result.textContent=c?Number(c.result.toPrecision(10))+" "+c.to:"Unsupported unit pair";}
+  to.readOnly=false;[amount,to].forEach(el=>el.addEventListener("input",update));
+  const swap=document.createElement("button");swap.className="tool-btn";swap.textContent="⇄ Swap";swap.addEventListener("click",()=>{const old=from.value;from.value=to.value;to.value=old;update()});
+  row.append(amount,from,to,swap);card.append(row,result);update();
+}
+function showTimer(stopwatch=false,initialSeconds=60){
+  const card=toolCard(stopwatch?"STOPWATCH":"TIMER",stopwatch?"Stopwatch":"Countdown timer");
+  const face=document.createElement("div");face.className="timer-face";const controls=document.createElement("div");controls.className="tool-controls";
+  const input=document.createElement("input");input.type="number";input.min="1";input.value=String(initialSeconds);input.placeholder="Seconds";input.style.maxWidth="120px";
+  if(stopwatch)input.style.display="none";
+  const start=document.createElement("button");start.className="tool-btn";start.textContent="Start";
+  const reset=document.createElement("button");reset.className="secondary-btn";reset.textContent="Reset";
+  let remaining=stopwatch?0:initialSeconds, elapsed=0, running=false,last=0,interval=null;
+  const fmt=n=>{n=Math.max(0,Math.floor(n));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")};
+  function draw(){face.textContent=fmt(stopwatch?elapsed:remaining)}
+  function beep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;o.start();g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.7);o.stop(c.currentTime+.7)}catch{}}
+  start.addEventListener("click",()=>{if(running){clearInterval(interval);running=false;start.textContent="Resume";return}
+    if(!stopwatch&&!elapsed&&remaining<=0)remaining=Math.max(1,Number(input.value)||60);
+    running=true;last=Date.now();start.textContent="Pause";interval=setInterval(()=>{const now=Date.now(),delta=(now-last)/1000;last=now;if(stopwatch)elapsed+=delta;else remaining-=delta;draw();if(!stopwatch&&remaining<=0){remaining=0;clearInterval(interval);running=false;start.textContent="Start";beep()}},200)});
+  reset.addEventListener("click",()=>{clearInterval(interval);running=false;elapsed=0;remaining=Math.max(1,Number(input.value)||60);start.textContent="Start";draw()});
+  controls.append(input,start,reset);card.append(face,controls);draw();
+}
+async function showCurrency(query){
+  const m=query.match(/^\s*([\d,.]+)\s*([A-Z]{3})\s+to\s+([A-Z]{3})\s*$/i);if(!m)return false;
+  const amount=Number(m[1].replace(/,/g,"")),from=m[2].toUpperCase(),to=m[3].toUpperCase();if(!Number.isFinite(amount))return false;
+  const card=toolCard("LIVE CURRENCY","Currency converter");const row=document.createElement("div");row.className="tool-controls";
+  const a=document.createElement("input");a.type="number";a.value=amount;
+  const f=document.createElement("input");f.value=from;f.maxLength=3;
+  const t=document.createElement("input");t.value=to;t.maxLength=3;
+  const swap=document.createElement("button");swap.className="tool-btn";swap.textContent="⇄ Swap";
+  const out=document.createElement("div");out.className="answer-value";out.textContent="Loading live exchange rate…";
+  row.append(a,f,t,swap);card.append(row,out);
+  async function update(){const base=f.value.trim().toUpperCase(),target=t.value.trim().toUpperCase();out.textContent="Loading…";
+    try{const res=await fetch("https://open.er-api.com/v6/latest/"+encodeURIComponent(base));if(!res.ok)throw Error();const data=await res.json();const rate=data.rates?.[target];if(!rate)throw Error();out.textContent=(Number(a.value)*rate).toLocaleString(undefined,{maximumFractionDigits:6})+" "+target;const meta=document.createElement("div");meta.className="answer-meta";meta.textContent="Rate: 1 "+base+" = "+rate+" "+target+" · "+(data.time_last_update_utc||"Live rate");card.querySelector(".rate-meta")?.remove();meta.className="answer-meta rate-meta";card.appendChild(meta)}catch{out.textContent="Could not load this exchange rate. Check the currency codes and connection."}}
+  swap.addEventListener("click",()=>{const x=f.value;f.value=t.value;t.value=x;update()});[a,f,t].forEach(x=>x.addEventListener("change",update));await update();return true;
+}
+function showSmartTool(query){
+  if(/^calculator$/i.test(query.trim())){showCalculator();return true}
+  if(/^stopwatch$/i.test(query.trim())){showTimer(true);return true}
+  if(/^timer$/i.test(query.trim())||/^timer\s+\d+$/i.test(query.trim())){showTimer(false);return true}
+  if(/^color picker$/i.test(query.trim())){showColorPicker();return true}
+  if(/^#[0-9a-f]{6}$/i.test(query.trim())){showColorPicker(query.trim());return true}
+  const math=parseMathExpression(query);if(math!==null){const c=toolCard("CALCULATOR","Calculation");const value=document.createElement("div");value.className="answer-value";value.textContent=Number(math.toPrecision(12));c.appendChild(value);const btn=document.createElement("button");btn.className="secondary-btn";btn.textContent="Open interactive calculator";btn.addEventListener("click",()=>{smartAnswerContainer.replaceChildren();showCalculator()});c.appendChild(btn);return true}
+  const unit=convertUnits(query);if(unit){showUnitTool(unit);return true}
+  return false;
+}
+
+// ==============================
+// NEWS (HACKER NEWS ALGOLIA)
+// ==============================
+async function searchNews(query,requestId){
+  const url="https://hn.algolia.com/api/v1/search?tags=story& hitsPerPage=15&query="+encodeURIComponent(query);
+  const response=await fetch(url.replace(" ",""),{signal:currentController.signal});if(!response.ok)throw Error("News request failed");
+  const data=await response.json();if(requestId!==currentRequest)return;
+  resultsContainer.replaceChildren();const hits=data.hits||[];
+  hits.forEach(item=>{const card=document.createElement("article");card.className="result-card";
+    const h=document.createElement("h3"),a=document.createElement("a");a.href=item.url||("https://news.ycombinator.com/item?id="+item.objectID);a.target="_blank";a.rel="noopener noreferrer";a.textContent=item.title||"Untitled story";h.appendChild(a);
+    const meta=document.createElement("div");meta.className="news-meta";const date=item.created_at?new Date(item.created_at).toLocaleDateString():"Date unavailable";meta.textContent=(item.points??0)+" points · "+date+" · "+(item.author||"Unknown author");
+    card.append(h,meta);resultsContainer.appendChild(card)});
+  resultCount.textContent=hits.length+" stories found";if(!hits.length)searchStatus.textContent="No matching stories found.";
+}
+
+// ==============================
+// BOOKS (OPEN LIBRARY)
+// ==============================
+async function searchBooks(query,requestId){
+  const url="https://openlibrary.org/search.json?q="+encodeURIComponent(query)+"&limit=15";
+  const response=await fetch(url,{signal:currentController.signal});if(!response.ok)throw Error("Books request failed");
+  const data=await response.json();if(requestId!==currentRequest)return;resultsContainer.replaceChildren();
+  const docs=data.docs||[];docs.forEach(book=>{const card=document.createElement("article");card.className="book-card";
+    const cover=document.createElement("img");cover.className="book-cover";cover.alt="Book cover";cover.loading="lazy";
+    if(book.cover_i)cover.src="https://covers.openlibrary.org/b/id/"+book.cover_i+"-M.jpg";
+    const info=document.createElement("div");info.className="book-info";const h=document.createElement("h3");h.textContent=book.title||"Untitled";
+    const author=document.createElement("p");author.textContent="Author: "+((book.author_name||[]).slice(0,3).join(", ")||"Unknown");
+    const year=document.createElement("p");year.textContent="First published: "+(book.first_publish_year||"Unknown");
+    const link=document.createElement("a");link.href="https://openlibrary.org"+(book.key||"");link.target="_blank";link.rel="noopener noreferrer";link.textContent="View book ↗";link.style.color="var(--accent)";
+    info.append(h,author,year,link);card.append(cover,info);resultsContainer.appendChild(card)});
+  resultCount.textContent=docs.length+" books found";if(!docs.length)searchStatus.textContent="No matching books found.";
+}
+
+// ==============================
+// VOICE SEARCH / CLEAR / LUCKY
+// ==============================
+document.getElementById("clearSearch").addEventListener("click",()=>{searchInput.value="";closeSuggestions();searchInput.focus()});
+document.getElementById("voiceSearch").addEventListener("click",()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){searchStatus.textContent="Voice search is not supported in this browser.";resultsSection.style.display="block";return}
+  const recognition=new SR();recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;
+  const button=document.getElementById("voiceSearch");button.textContent="●";
+  recognition.onresult=e=>{searchInput.value=e.results[0][0].transcript;performSearch(searchInput.value)};
+  recognition.onerror=()=>{button.textContent="🎙"};
+  recognition.onend=()=>{button.textContent="🎙"};recognition.start();
+});
+document.getElementById("luckyButton").addEventListener("click",async()=>{
+  const query=searchInput.value.trim();if(!query)return;
+  try{const url="https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(query)+"&srlimit=1&format=json&origin=*";
+    const res=await fetch(url);const data=await res.json();const first=data.query?.search?.[0];if(first)window.open("https://en.wikipedia.org/wiki/"+encodeURIComponent(first.title.replace(/ /g,"_")),"_blank","noopener,noreferrer");else window.open("https://duckduckgo.com/?q="+encodeURIComponent(query)+"&ia=web","_blank","noopener,noreferrer");
+  }catch{window.open("https://duckduckgo.com/?q="+encodeURIComponent(query),"_blank","noopener,noreferrer")}
+});
+
+// ==============================
+// RELATED TOPICS
+// ==============================
+
+function showRelatedTopics(results, originalQuery) {
+
+  relatedPills.replaceChildren();
+
+  const topics = results
+    .map(item => item.title)
+    .filter(title =>
+      title.toLowerCase() !== originalQuery.toLowerCase()
+    )
+    .slice(0, 4);
+
+  if (!topics.length) {
+    relatedSection.style.display = "none";
+    return;
+  }
+
+  topics.forEach(topic => {
+
+    const button = document.createElement("button");
+
+    button.className = "related-pill";
+    button.textContent = topic;
+
+    button.addEventListener("click", () => {
+
+      searchInput.value = topic;
+
+      currentTab = "all";
+
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.toggle(
+          "active",
+          tab.dataset.tab === "all"
+        );
+      });
+
+      performSearch(topic);
+
+    });
+
+    relatedPills.appendChild(button);
+
+  });
+
+  relatedSection.style.display = "block";
+
+}
+
+// ==============================
+// DUCKDUCKGO FALLBACK
+// ==============================
+
+function createFallback(query) {
+
+  const link = document.createElement("a");
+
+  link.className = "ddg";
+
+  link.href =
+    "https://duckduckgo.com/?q=" +
+    encodeURIComponent(query);
+
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
+  link.textContent =
+    'Didn\'t find what you need? Search "' +
+    query + '" on DuckDuckGo →';
+
+  fallbackContainer.appendChild(link);
+
+}
+
+// ==============================
+// MAIN SEARCH
+// ==============================
+
+async function performSearch(rawQuery) {
+
+  const query = rawQuery.trim();
+
+  if (!query) {
+    searchInput.focus();
+    return;
+  }
+
+  closeSuggestions();
+
+  currentQuery = query;
+
+  const requestId = ++currentRequest;
+
+  if (currentController) {
+    currentController.abort();
+  }
+
+  currentController = new AbortController();
+
+  saveHistory(query);
+
+  resultsSection.style.display = "block";
+
+  quickLaunch.style.display = "none";
+  historySection.style.display = "none";
+
+  resultsTitle.textContent =
+    'Results for "' + query + '"';
+
+  resultCount.textContent = "";
+
+  resultsContainer.replaceChildren();
+  resultsContainer.classList.remove("image-grid");
+  fallbackContainer.replaceChildren();
+  smartAnswerContainer.replaceChildren();
+  relatedPills.replaceChildren();
+
+  relatedSection.style.display = "none";
+
+  searchStatus.innerHTML =
+    '<div class="status">' +
+    '<div class="spinner"></div>' +
+    'Searching LunaFind...' +
+    '</div>';
+
+  if (currentTab === "ai") {
+    renderAiChat();
+    return;
+  }
+
+  // SMART TOOLS
+  const smartHandled = showSmartTool(query);
+  const currencyMatch = /^\s*[\d,.]+\s*[A-Z]{3}\s+to\s+[A-Z]{3}\s*$/i.test(query);
+  if (currencyMatch) {
+    await showCurrency(query);
+    if (requestId !== currentRequest) return;
+  }
+  if (smartHandled || currencyMatch) {
+    resultsContainer.replaceChildren();
+    searchStatus.replaceChildren();
+    resultCount.textContent = "Smart tool";
+    return;
+  }
+
+  // NEWS AND BOOKS
+  if (currentTab === "news" || currentTab === "books") {
+    try {
+      if (currentTab === "news") await searchNews(query, requestId);
+      else await searchBooks(query, requestId);
+      if (requestId === currentRequest) searchStatus.replaceChildren();
+    } catch (error) {
+      if (error.name === "AbortError" || requestId !== currentRequest) return;
+      searchStatus.textContent = "Unable to load " + currentTab + ". Please check your connection.";
+    }
+    return;
+  }
+
+  // IMAGE SEARCH
+
+  if (currentTab === "images") {
+    resultsContainer.classList.add("image-grid");
+    try {
+
+      await searchImages(query, requestId);
+
+      if (requestId === currentRequest) {
+        searchStatus.replaceChildren();
+      }
+
+    } catch (error) {
+
+      if (
+        error.name === "AbortError" ||
+        requestId !== currentRequest
+      ) return;
+
+      searchStatus.textContent =
+        "Unable to load images. Please try again.";
+
+    }
+
+    return;
+
+  }
+
+  // DOMAIN DETECTION
+
+  const domainInfo = detectDomain(query);
+
+  if (domainInfo) {
+    createDirectCard(domainInfo);
+  }
+
+  // SMART ANSWERS
+
+  const conversion = showConversion(query);
+
+  const defineMatch = query.match(
+    /^define\s+([a-zA-Z]+)$/i
+  );
+
+  if (defineMatch) {
+
+    const word = defineMatch[1];
+
+    const found = await searchDictionary(word, requestId);
+
+    if (requestId !== currentRequest) return;
+
+    if (!found) {
+
+      const message = document.createElement("div");
+
+      message.className = "answer-card";
+      message.textContent =
+        "No dictionary entry was found for " + word + ".";
+
+      smartAnswerContainer.appendChild(message);
+
+    }
+
+  }
+
+  if (requestId !== currentRequest) return;
+
+  const searchTerm =
+    domainInfo && domainInfo.searchTerm
+      ? domainInfo.searchTerm
+      : query;
+
+  createFallback(query);
+
+  if (!searchTerm) {
+
+    searchStatus.textContent =
+      "Direct website detected.";
+
+    resultCount.textContent = "Website detected";
+
+    return;
+
+  }
+
+  try {
+
+    const apiURL =
+      "https://en.wikipedia.org/w/api.php" +
+      "?action=query" +
+      "&list=search" +
+      "&format=json" +
+      "&origin=*" +
+      "&srlimit=10" +
+      "&srsearch=" + encodeURIComponent(searchTerm);
+
+    const response = await fetch(apiURL, {
+      signal: currentController.signal
+    });
+
+    if (!response.ok) {
+      throw new Error("HTTP error " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (requestId !== currentRequest) return;
+
+    const results = data?.query?.search || [];
+
+    searchStatus.replaceChildren();
+
+    if (!results.length) {
+
+      if (currentTab === "all") showAiHint();
+      resultCount.textContent = "No results found";
+
+      searchStatus.textContent =
+        "No Wikipedia results found. Try DuckDuckGo below.";
+
+      return;
+
+    }
+
+    resultCount.textContent =
+      results.length + " results found";
+
+    results.forEach(createResultCard);
+
+    showRelatedTopics(results, query);
+    if (currentTab === "all") {
+      await generateAiOverview(query, results, requestId);
+    }
+
+  } catch (error) {
+
+    if (
+      error.name === "AbortError" ||
+      requestId !== currentRequest
+    ) return;
+
+    console.error("LunaFind error:", error);
+
+    resultCount.textContent = "Search unavailable";
+
+    searchStatus.textContent =
+      "Unable to connect to Wikipedia. Check your connection or try DuckDuckGo.";
+
+  }
+
+}
+
+// ==============================
+// FORM SUBMISSION
+// ==============================
+
+searchForm.addEventListener("submit", event => {
+
+  event.preventDefault();
+
+  performSearch(searchInput.value);
+
+});
+
+
+
+// ==============================
+// LIVE DASHBOARD, INTERNAL PAGES & CUSTOMIZATION
+// ==============================
+const LUNA_PREFS_KEY = "lunafind-customization-v1";
+const LUNA_BOOKMARKS_KEY = "lunafind-speed-dials-v1";
+const lunaPrefs = (()=>{try{return JSON.parse(localStorage.getItem(LUNA_PREFS_KEY)||"{}")}catch{return {}}})();
+let lunaBookmarks = (()=>{try{return JSON.parse(localStorage.getItem(LUNA_BOOKMARKS_KEY)||"[]")}catch{return []}})();
+const internalPage = document.getElementById("internalPage");
+const internalContent = document.getElementById("internalContent");
+let weatherLocation = {name:"Serdang, Malaysia",latitude:3.0,longitude:101.7};
+let weatherCache = null, pomoSeconds = 25*60, pomoRunning = false, pomoInterval = null;
+let gameFrame = 0, gameRunning = false, gameScore = 0, gameShip = {x:0.5,y:.82}, gameHazards = [], gameKeys = {};
+
+function applyLunaPrefs(){
+  document.body.classList.remove("accent-cyan","accent-mint","accent-amber");
+  if(lunaPrefs.accent && lunaPrefs.accent!=="purple") document.body.classList.add("accent-"+lunaPrefs.accent);
+  document.body.classList.toggle("starry-on",!!lunaPrefs.starry);
+  const accent=document.getElementById("accentChoice"), stars=document.getElementById("starryToggle");
+  if(accent) accent.value=lunaPrefs.accent||"purple"; if(stars) stars.checked=!!lunaPrefs.starry;
+}
+applyLunaPrefs();
+function renderCustomDials(){
+  const section=document.getElementById("customDials"),grid=document.getElementById("customDialGrid");grid.replaceChildren();
+  section.hidden=!lunaBookmarks.length;
+  lunaBookmarks.forEach((b,i)=>{const a=document.createElement("a");a.className="custom-dial";a.href=b.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="↗ "+b.name;grid.appendChild(a)});
+}
+function saveLunaBookmarks(){localStorage.setItem(LUNA_BOOKMARKS_KEY,JSON.stringify(lunaBookmarks));renderCustomDials();renderBookmarkEditor()}
+function renderBookmarkEditor(){
+ const list=document.getElementById("bookmarkList");if(!list)return;list.replaceChildren();
+ lunaBookmarks.forEach((b,i)=>{const row=document.createElement("div");row.className="bookmark-row";const label=document.createElement("span");label.textContent=b.name+" · "+b.url;const actions=document.createElement("span");
+ const edit=document.createElement("button");edit.textContent="Edit";edit.addEventListener("click",()=>{const name=prompt("Bookmark name",b.name);if(name===null)return;const url=prompt("Bookmark URL",b.url);if(url===null)return;try{const u=new URL(/^https?:\/\//i.test(url)?url:"https://"+url);if(!/^https?:$/.test(u.protocol))throw 0;lunaBookmarks[i]={name:name.trim()||b.name,url:u.href};saveLunaBookmarks()}catch{alert("Enter a valid http or https URL.")}});
+ const del=document.createElement("button");del.textContent="Delete";del.addEventListener("click",()=>{lunaBookmarks.splice(i,1);saveLunaBookmarks()});actions.append(edit,del);row.append(label,actions);list.appendChild(row)});
+}
+renderCustomDials();
+document.getElementById("customizeButton").addEventListener("click",()=>{applyLunaPrefs();renderBookmarkEditor();document.getElementById("customizeModal").showModal()});
+document.getElementById("closeCustomize").addEventListener("click",()=>document.getElementById("customizeModal").close());
+document.getElementById("customizeForm").addEventListener("submit",e=>{e.preventDefault();lunaPrefs.accent=document.getElementById("accentChoice").value;lunaPrefs.starry=document.getElementById("starryToggle").checked;localStorage.setItem(LUNA_PREFS_KEY,JSON.stringify(lunaPrefs));applyLunaPrefs();document.getElementById("customizeModal").close()});
+document.getElementById("addBookmark").addEventListener("click",()=>{const n=document.getElementById("bookmarkName"),u=document.getElementById("bookmarkUrl");if(!n.value.trim()||!u.value.trim()){alert("Enter both a name and URL.");return}try{const url=new URL(/^https?:\/\//i.test(u.value)?u.value:"https://"+u.value);if(!/^https?:$/.test(url.protocol))throw 0;lunaBookmarks.push({name:n.value.trim(),url:url.href});n.value="";u.value="";saveLunaBookmarks()}catch{alert("Enter a valid http or https URL.")}});
+document.getElementById("customizeModal").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+
+function clockText(zone){return new Intl.DateTimeFormat("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date())}
+function tickLunaClocks(){const now=new Date();document.getElementById("homeClock").textContent=clockText(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC");document.getElementById("homeDate").textContent=new Intl.DateTimeFormat(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);document.querySelectorAll("[data-zone]").forEach(el=>el.textContent=clockText(el.dataset.zone))}
+tickLunaClocks();setInterval(tickLunaClocks,1000);
+function weatherIcon(code){if(code===0)return "☀️";if([1,2].includes(code))return "🌤️";if(code===3)return "☁️";if([45,48].includes(code))return "🌫️";if([51,53,55,56,57].includes(code))return "🌦️";if([61,63,65,66,67,80,81,82].includes(code))return "🌧️";if([71,73,75,77,85,86].includes(code))return "❄️";if([95,96,99].includes(code))return "⛈️";return "🌡️"}
+function weatherLabel(code){return ({0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",73:"Snow",75:"Heavy snow",80:"Rain showers",81:"Showers",82:"Heavy showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Severe thunderstorm"})[code]||"Current conditions"}
+async function geocodeCity(city){const url="https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(city)+"&count=1&language=en&format=json";const r=await fetch(url);if(!r.ok)throw Error("City lookup failed");const d=await r.json();if(!d.results?.length)throw Error("City not found. Try a nearby city name.");const x=d.results[0];return {name:[x.name,x.admin1,x.country].filter(Boolean).join(", "),latitude:x.latitude,longitude:x.longitude}}
+async function getWeather(loc=weatherLocation){const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`;const r=await fetch(url);if(!r.ok)throw Error("Weather service unavailable");const d=await r.json();weatherCache={loc,data:d};return weatherCache}
+function weatherMarkup(data,loc,expanded=false){const c=data.current,days=data.daily;return `<div class="weather-panel"><div class="weather-head"><span class="weather-big">${weatherIcon(c.weather_code)}</span><div><strong>${Math.round(c.temperature_2m)}°C</strong><div>${weatherLabel(c.weather_code)} · ${escapeAiHtml(loc.name)}</div></div></div><div class="weather-meta"><span>Feels like ${Math.round(c.apparent_temperature)}°C</span><span>💨 Wind ${Math.round(c.wind_speed_10m)} km/h</span><span>💧 Humidity ${c.relative_humidity_2m}%</span></div><div class="forecast-row">${days.time.map((day,i)=>`<div class="forecast-day"><span>${i===0?"Today":new Date(day+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"})}</span><strong>${weatherIcon(days.weather_code[i])}</strong><span>${Math.round(days.temperature_2m_max[i])}° / ${Math.round(days.temperature_2m_min[i])}°</span></div>`).join("")}</div>${expanded?`<div class="weather-city-row"><input id="weatherCityInput" value="${escapeAiHtml(loc.name.split(",")[0])}" placeholder="Enter a city"><button type="button" id="weatherCityGo">Update city</button><button type="button" id="weatherUseLocation">◎ Use my location</button></div>`:""}</div>`}
+function paintHomeWeather(w){const c=w.data.current,d=w.data.daily;document.getElementById("homeWeatherIcon").textContent=weatherIcon(c.weather_code);document.getElementById("homeWeatherTemp").textContent=Math.round(c.temperature_2m)+"°C";document.getElementById("homeWeatherText").textContent=weatherLabel(c.weather_code)+" · "+w.loc.name;document.getElementById("homeWeatherWind").textContent="Wind "+Math.round(c.wind_speed_10m)+" km/h";document.getElementById("homeForecast").innerHTML=d.time.map((day,i)=>`<span>${i===0?"Today":new Date(day+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"})} <b>${weatherIcon(d.weather_code[i])} ${Math.round(d.temperature_2m_max[i])}°/${Math.round(d.temperature_2m_min[i])}°</b></span>`).join("")}
+async function refreshHomeWeather(){try{paintHomeWeather(await getWeather())}catch(e){document.getElementById("homeWeatherText").textContent="Weather needs an internet connection"}}
+document.getElementById("homeCityGo").addEventListener("click",async()=>{const b=document.getElementById("homeCityGo");b.disabled=true;try{paintHomeWeather(await setWeatherCity(document.getElementById("homeCityInput").value))}catch(e){alert(e.message)}finally{b.disabled=false}});
+document.getElementById("homeCityInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();document.getElementById("homeCityGo").click()}});
+refreshHomeWeather();
+async function setWeatherCity(city){weatherLocation=await geocodeCity(city);const w=await getWeather(weatherLocation);paintHomeWeather(w);document.getElementById("homeCityInput").value=w.loc.name.split(",")[0];return w}
+
+function showHome(){internalPage.hidden=true;quickLaunch.style.display="";historySection.style.display="";document.querySelector(".hero").hidden=false;document.querySelector(".search-wrapper").hidden=false;document.querySelector(".search-secondary").hidden=false;document.querySelector(".command-pills").hidden=false;document.querySelector(".search-tabs").hidden=false;document.getElementById("homeLiveStrip").hidden=false;quickLaunch.hidden=false;document.getElementById("customDials").hidden=!lunaBookmarks.length;historySection.hidden=false;resultsSection.style.display="none";}
+function openInternalPage(name){closeSuggestions();resultsSection.style.display="none";document.querySelector(".hero").hidden=true;document.querySelector(".search-wrapper").hidden=true;document.querySelector(".search-secondary").hidden=true;document.querySelector(".command-pills").hidden=true;document.querySelector(".search-tabs").hidden=true;document.getElementById("homeLiveStrip").hidden=true;quickLaunch.hidden=true;document.getElementById("customDials").hidden=true;historySection.hidden=true;internalPage.hidden=false;window.scrollTo({top:0,behavior:"smooth"});if(name==="live")renderLivePage();if(name==="calc")renderCalcPage();if(name==="game")renderGamePage()}
+document.querySelectorAll("[data-open-page]").forEach(b=>b.addEventListener("click",()=>openInternalPage(b.dataset.openPage)));
+document.getElementById("internalBack").addEventListener("click",()=>{stopGame();showHome()});
+function renderLivePage(){internalContent.innerHTML=`<h2>Live Dashboard</h2><p class="internal-sub">Your world at a glance — updated in real time.</p><div class="dashboard-grid">${[["Local",Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"],["UTC","UTC"],["Tokyo","Asia/Tokyo"],["London","Europe/London"],["New York","America/New_York"]].map(([n,z])=>`<div class="world-clock"><span>${n}</span><strong data-zone="${z}">${clockText(z)}</strong><small>${z}</small></div>`).join("")}</div><h3>Local weather</h3><div id="liveWeather">Loading Open-Meteo forecast…</div><div class="tool-card pomodoro"><div><b>Pomodoro focus timer</b><p class="internal-sub">25 minutes focus · 5 minutes break</p><div class="pomo-time" id="pomoTime">25:00</div><span id="pomoStatus" class="internal-sub">Ready when you are</span></div><div><button class="tool-btn primary" id="pomoStart">Start</button> <button class="tool-btn" id="pomoReset">Reset</button></div></div>`;
+ getWeather().then(w=>{document.getElementById("liveWeather").innerHTML=weatherMarkup(w.data,w.loc,true);renderWeatherControls()}).catch(e=>document.getElementById("liveWeather").textContent=e.message);
+ function renderWeatherControls(){const go=document.getElementById("weatherCityGo");if(go)go.onclick=async()=>{try{const w=await setWeatherCity(document.getElementById("weatherCityInput").value);document.getElementById("liveWeather").innerHTML=weatherMarkup(w.data,w.loc,true);renderWeatherControls()}catch(e){alert(e.message)}};const geo=document.getElementById("weatherUseLocation");if(geo)geo.onclick=()=>{if(!navigator.geolocation){alert("Geolocation is unavailable.");return}geo.disabled=true;navigator.geolocation.getCurrentPosition(async pos=>{weatherLocation={name:"Your location",latitude:pos.coords.latitude,longitude:pos.coords.longitude};const w=await getWeather();document.getElementById("liveWeather").innerHTML=weatherMarkup(w.data,w.loc,true);renderWeatherControls()},()=>{geo.disabled=false;alert("Location permission was skipped or unavailable. Keeping the selected city.")})}}
+ const start=document.getElementById("pomoStart");start.onclick=()=>{pomoRunning=!pomoRunning;start.textContent=pomoRunning?"Pause":"Resume";document.getElementById("pomoStatus").textContent=pomoRunning?"Focus session in progress":"Paused";if(pomoInterval)clearInterval(pomoInterval);if(pomoRunning)pomoInterval=setInterval(()=>{if(pomoSeconds>0)pomoSeconds--;document.getElementById("pomoTime").textContent=String(Math.floor(pomoSeconds/60)).padStart(2,"0")+":"+String(pomoSeconds%60).padStart(2,"0");if(!pomoSeconds){clearInterval(pomoInterval);pomoRunning=false;start.textContent="Start break";document.getElementById("pomoStatus").textContent="Session complete — take a short break.";pomoSeconds=5*60}},1000)};document.getElementById("pomoReset").onclick=()=>{pomoRunning=false;clearInterval(pomoInterval);pomoSeconds=25*60;document.getElementById("pomoTime").textContent="25:00";document.getElementById("pomoStatus").textContent="Ready when you are";start.textContent="Start"};
+}
+function renderCalcPage(){const history=JSON.parse(localStorage.getItem("lunafind-calc-history")||"[]");internalContent.innerHTML=`<div class="calc-wrap"><h2>Scientific Calculator</h2><p class="internal-sub">Standard and scientific functions. Use ^ for powers.</p><input class="calc-display" id="calcDisplay" value="" placeholder="0" aria-label="Calculator display"><div class="calc-keys">${["sin(","cos(","tan(","√(","π","7","8","9","÷","C","4","5","6","×","⌫","1","2","3","−","(","0",".","e",")","+","^","log(","ln(","%","="].map(k=>`<button type="button" data-calc="${k}">${k}</button>`).join("")}</div><div class="calc-history"><b>Recent calculations</b><div id="calcHistoryRows"></div><button class="tool-btn" id="clearCalcHistory">Clear history</button></div></div>`;
+ const display=document.getElementById("calcDisplay");function calculate(){try{let expr=display.value.replace(/÷/g,"/").replace(/×/g,"*").replace(/−/g,"-").replace(/π/g,"Math.PI").replace(/\be\b/g,"Math.E").replace(/√\(/g,"Math.sqrt(").replace(/sin\(/g,"Math.sin(").replace(/cos\(/g,"Math.cos(").replace(/tan\(/g,"Math.tan(").replace(/log\(/g,"Math.log10(").replace(/ln\(/g,"Math.log(").replace(/(\d+(?:\.\d+)?)%/g,"($1/100)").replace(/\^/g,"**");if(!/^(?:(?:Math\.(?:PI|E|sqrt|sin|cos|tan|log10|log))|[0-9+*/().%\s-])+$/.test(expr))throw Error();const result=Function('"use strict";return ('+expr+')')();if(!Number.isFinite(result))throw Error();const original=display.value;display.value=String(Number(result.toPrecision(12)));const h=JSON.parse(localStorage.getItem("lunafind-calc-history")||"[]");h.unshift(original+" = "+display.value);localStorage.setItem("lunafind-calc-history",JSON.stringify(h.slice(0,12)));renderHistoryRows()}catch{display.setCustomValidity("Invalid calculation");display.reportValidity();display.setCustomValidity("")}}
+ function renderHistoryRows(){const el=document.getElementById("calcHistoryRows");el.replaceChildren();JSON.parse(localStorage.getItem("lunafind-calc-history")||"[]").forEach(v=>{const row=document.createElement("div");row.textContent=v;el.appendChild(row)})}renderHistoryRows();internalContent.querySelectorAll("[data-calc]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.calc;if(k==="C")display.value="";else if(k==="⌫")display.value=display.value.slice(0,-1);else if(k==="=")calculate();else display.value+=k}));display.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();calculate()}});document.getElementById("clearCalcHistory").onclick=()=>{localStorage.removeItem("lunafind-calc-history");renderHistoryRows()};}
+let penaltyCleanup=null;
+function stopGame(){gameRunning=false;if(gameFrame)cancelAnimationFrame(gameFrame);if(penaltyCleanup)penaltyCleanup();penaltyCleanup=null;}
+function gameKeyDown(e){if(e.code==='Space')e.preventDefault();}
+function gameKeyUp(){}
+function renderGamePage(){
+ stopGame();
+ internalContent.innerHTML=`<style>
+ .ps{max-width:850px;margin:auto}.ps-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.ps p{color:var(--muted);font-size:13px}.ps button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer}.ps button:hover,.ps button.on{border-color:var(--accent);color:var(--accent)}.ps button.primary{background:var(--accent);color:white;border-color:var(--accent)}.ps-modes,.ps-controls,.ps-bottom{display:flex;gap:8px;flex-wrap:wrap}.ps-stats{display:flex;gap:18px;color:var(--muted);font-size:12px;margin:12px 0}.ps-stats b{color:var(--text);font-size:17px}.ps-score{display:flex;justify-content:center;align-items:center;gap:26px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;text-align:center}.ps-score strong{display:block;font-size:27px}.ps-score small{color:var(--muted);font-size:10px;letter-spacing:1px}.ps canvas{display:block;width:100%;height:auto;aspect-ratio:900/560;border:1px solid var(--border);border-radius:15px;margin:12px 0;background:#09091b;touch-action:manipulation}.ps-status{text-align:center;color:var(--accent);font-weight:700;min-height:24px;margin:9px}.ps-controls,.ps-bottom{justify-content:center}.ps-help{text-align:center}.ps-bottom{justify-content:space-between;margin-top:12px}@media(max-width:520px){.ps-score{gap:15px}.ps button{padding:9px 10px}}
+ </style><section class="ps"><div class="ps-head"><div><h2>⚽ Penalty Shootout</h2><p>Pick your corner. Beat the keeper. Own the shootout.</p></div><div class="ps-modes"><button id="psClassic" class="on">5-Kick Match</button><button id="psEndless">Endless Streak</button></div></div><div class="ps-stats"><span>BEST STREAK <b id="psBest">0</b></span><span>TOTAL GOALS <b id="psTotal">0</b></span></div><div class="ps-score"><div><small>PLAYER</small><strong id="psPlayer">0</strong></div><span>—</span><div><small>CPU</small><strong id="psCpu">0</strong></div><div><small id="psRoundLabel">ROUND</small><strong id="psRound">1 / 5</strong></div></div><canvas id="psCanvas" width="900" height="560" aria-label="Penalty shootout football game"></canvas><div class="ps-status" id="psStatus">Choose your shot!</div><div class="ps-controls"><button id="psLeft">↖ Left</button><button id="psCenter">↑ Center</button><button id="psRight">↗ Right</button><button id="psAction" class="primary">Lock Aim</button></div><p class="ps-help" id="psHelp">Press Space to lock aim, then again to shoot. Or tap inside the goal to shoot directly.</p><div class="ps-bottom"><button id="psAgain" class="primary">Play Again</button><button id="psMute">♪ Sound: On</button></div></section>`;
+ const $=id=>document.getElementById(id),canvas=$('psCanvas'),ctx=canvas.getContext('2d');
+ const W=900,H=560,G={l:190,r:710,t:83,b:270},start={x:450,y:490};
+ let mode='classic',phase='aim',aim=0,aimDir=1,power=.65,powerDir=1,player=0,cpu=0,round=1,streak=0,total=Number(localStorage.getItem('lunafind-penalty-total')||0),best=Number(localStorage.getItem('lunafind-penalty-best')||0),muted=false,shot=null,keeper={x:450,y:220,dive:0,dir:0},banner='',bannerTime=0,ripple=0,ended=false,last=0,raf=0,timers=[],audio=null;
+ const later=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id)};
+ function sound(kind){if(muted)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio ||= new AC();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime,sets={kick:[120,60,.12],goal:[420,850,.4],save:[190,90,.23],whistle:[900,650,.28]}[kind];o.type='triangle';o.frequency.setValueAtTime(sets[0],n);o.frequency.exponentialRampToValueAtTime(sets[1],n+sets[2]);o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.12,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+sets[2]);o.start(n);o.stop(n+sets[2]+.02)}catch{}}
+ function stats(){$('psBest').textContent=best;$('psTotal').textContent=total;$('psPlayer').textContent=player;$('psCpu').textContent=cpu;$('psRound').textContent=mode==='classic'?(round<=5?`${round} / 5`:`Sudden ${round-5}`):streak;$('psRoundLabel').textContent=mode==='classic'?'ROUND':'STREAK'}
+ function status(s){$('psStatus').textContent=s}
+ function reset(m=mode){mode=m;phase='aim';aim=0;power=.65;player=cpu=round=streak=0;round=1;shot=null;keeper={x:450,y:220,dive:0,dir:0};banner='';ripple=0;ended=false;$('psClassic').classList.toggle('on',m==='classic');$('psEndless').classList.toggle('on',m==='endless');$('psAction').textContent='Lock Aim';$('psHelp').textContent=m==='classic'?'Five kicks each. If tied after five, sudden death begins.':'Keep scoring to build your streak. One save or miss ends it.';stats();status('Your turn — pick a corner!')}
+ function ball(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.shadowColor='#c4b5fd';ctx.shadowBlur=17;let gr=ctx.createRadialGradient(-5,-6,2,0,0,17);gr.addColorStop(0,'#fff');gr.addColorStop(.7,'#e5dcff');gr.addColorStop(1,'#8979b5');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#544875';ctx.lineWidth=1.5;ctx.strokeRect(-6,-6,12,12);ctx.restore()}
+ function pitch(t){let bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#171333');bg.addColorStop(1,'#091a22');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);for(let i=0;i<10;i++){ctx.fillStyle=i%2?'rgba(30,115,91,.13)':'rgba(74,160,117,.12)';ctx.fillRect(35,55+i*51,830,51)}ctx.strokeStyle='rgba(195,205,220,.4)';ctx.lineWidth=2;ctx.strokeRect(205,55,490,310);ctx.strokeRect(315,55,270,165);ctx.beginPath();ctx.arc(450,365,95,Math.PI,0);ctx.stroke();ctx.fillStyle='#e8ddff';ctx.shadowColor='#a78bfa';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(450,365,4,0,7);ctx.fill();ctx.shadowBlur=0;
+ ctx.save();ctx.beginPath();ctx.rect(G.l,G.t,G.r-G.l,G.b-G.t);ctx.clip();ctx.fillStyle='rgba(167,139,250,.08)';ctx.fillRect(G.l,G.t,G.r-G.l,G.b-G.t);ctx.strokeStyle='rgba(215,200,255,.25)';ctx.lineWidth=1;let wave=Math.sin(t/25)*ripple;for(let x=G.l;x<=G.r;x+=22){ctx.beginPath();ctx.moveTo(x+wave,G.t);ctx.lineTo(x-wave,G.b);ctx.stroke()}for(let y=G.t;y<=G.b;y+=19){ctx.beginPath();ctx.moveTo(G.l,y+wave);ctx.lineTo(G.r,y-wave);ctx.stroke()}ctx.restore();ctx.save();ctx.strokeStyle='#d9caff';ctx.lineWidth=9;ctx.shadowColor='#b9a0ff';ctx.shadowBlur=17;ctx.beginPath();ctx.moveTo(G.l,G.b);ctx.lineTo(G.l,G.t);ctx.lineTo(G.r,G.t);ctx.lineTo(G.r,G.b);ctx.stroke();ctx.restore()}
+ function drawKeeper(){ctx.save();ctx.translate(keeper.x,keeper.y);ctx.rotate(keeper.dir*keeper.dive*.6);ctx.strokeStyle='#b6a0ff';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-12,-3);ctx.lineTo(-47,-25-keeper.dive*13);ctx.moveTo(12,-3);ctx.lineTo(47,-25-keeper.dive*13);ctx.stroke();ctx.fillStyle='#e5dcff';for(let s of [-1,1]){ctx.beginPath();ctx.arc(s*47,-25-keeper.dive*13,10,0,7);ctx.fill()}ctx.fillStyle='#8b5cf6';ctx.shadowColor='#8b5cf6';ctx.shadowBlur=16;ctx.beginPath();ctx.roundRect(-22,-20,44,55,12);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#f0ddcf';ctx.beginPath();ctx.arc(0,-37,16,0,7);ctx.fill();ctx.restore()}
+ function draw(t){pitch(t);if(!shot)ball(start.x,start.y);else{let p=Math.min(shot.p,1),e=p*p*(3-2*p),x=start.x+(shot.x-start.x)*e+Math.sin(p*Math.PI)*shot.curve,y=start.y+(shot.y-start.y)*e;ball(x,y,1-e*.48)}drawKeeper();if(phase==='aim'||phase==='power'){let x=G.l+(aim+1)/2*(G.r-G.l),y=125+Math.abs(aim)*20;ctx.save();ctx.strokeStyle='#d0c2ff';ctx.shadowColor='#a78bfa';ctx.shadowBlur=15;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+20);ctx.lineTo(x,y-18);ctx.stroke();ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.stroke();ctx.restore()}if(phase==='power'){ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(330,525,240,10);ctx.fillStyle='#a78bfa';ctx.fillRect(330,525,240*power,10)}if(banner&&bannerTime>0){ctx.fillStyle='rgba(8,7,24,.8)';ctx.fillRect(250,215,400,80);ctx.strokeStyle='#a78bfa';ctx.strokeRect(250,215,400,80);ctx.fillStyle='#e2d5ff';ctx.font='bold 39px Arial';ctx.textAlign='center';ctx.fillText(banner,450,267)}}
+ function finish(){ended=true;phase='finished';banner=player>cpu?'YOU WIN!':player<cpu?'CPU WINS!':'DRAW!';bannerTime=999;status(banner+' — play again for another match.');$('psAction').textContent='Match Over';sound('whistle')}
+ function nextPlayer(){if(ended)return;phase='aim';aim=0;power=.65;keeper={x:450,y:220,dive:0,dir:0};$('psAction').textContent='Lock Aim';status('Your turn — choose your shot!');stats()}
+ function resolve(){let s=shot;let goal=!s.saved&&s.x>G.l+10&&s.x<G.r-10&&s.y>G.t+10&&s.y<G.b-8;if(goal){banner='GOAL!';ripple=18;sound('goal');if(s.cpu)cpu++;else{player++;streak++;total++;localStorage.setItem('lunafind-penalty-total',total);best=Math.max(best,streak);localStorage.setItem('lunafind-penalty-best',best)}}else{banner=s.saved?'SAVED!':'MISSED!';sound(s.saved?'save':'whistle');streak=0}bannerTime=90;shot=null;phase='result';keeper.dive=1;stats();status(goal?'GOAL! Great finish!':s.saved?'The keeper makes the save!':'Just wide!');if(mode==='endless'){if(!goal){ended=true;$('psHelp').textContent=`Streak finished: ${player} goals. Press Play Again to retry.`;$('psAction').textContent='Streak Ended';return}later(nextPlayer,1000);return}if(s.cpu){if(round>=5&&player!==cpu){later(finish,650);return}if(round>=5&&player===cpu)round++;else round++;later(nextPlayer,1000)}else later(cpuShot,1000)}
+ function kick(x,y,strength,cpuShotFlag=false){if(phase==='flight'||ended)return;phase='flight';$('psAction').textContent='In flight…';sound('kick');let kx=450+(Math.random()-.5)*95,dir=Math.sign(x-kx),saved=Math.abs(x-kx)<105&&Math.random()<.65||Math.random()<.12;keeper={x:450,y:220,dive:0,dir};shot={x:saved?kx+(Math.random()-.5)*30:x,y,p:0,speed:.018+strength*.012,curve:(Math.random()-.5)*18,saved,cpu:cpuShotFlag};status(cpuShotFlag?'CPU takes the shot…':'Shot away!')}
+ function shoot(){kick(G.l+(aim+1)/2*(G.r-G.l),120+Math.abs(aim)*25,power)}
+ function action(){if(ended||phase==='flight')return;if(phase==='aim'){phase='power';$('psAction').textContent='Shoot!';status('Power is moving — press Space or Shoot!')}else if(phase==='power')shoot()}
+ function cpuShot(){let x=G.l+35+Math.random()*(G.r-G.l-70),y=120+Math.random()*95;kick(x,y,.7,true)}
+ function tap(e){if(phase!=='aim'&&phase!=='power')return;let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(x>=G.l&&x<=G.r&&y>=G.t&&y<=G.b){aim=(x-G.l)/(G.r-G.l)*2-1;power=.8;shoot()}else{aim=Math.max(-1,Math.min(1,(x-450)/260));phase='power';$('psAction').textContent='Shoot!';status('Aim selected — press Shoot!')}}
+ function key(e){if(e.code==='Space'&&!e.repeat){e.preventDefault();action()}if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')aim=Math.max(-1,aim-.12);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')aim=Math.min(1,aim+.12)}
+ function frame(t){if(!gameRunning)return;let dt=Math.min((t-(last||t))/16.67,2);last=t;if(phase==='aim'){aim+=aimDir*.012*dt;if(Math.abs(aim)>.95)aimDir*=-1}if(phase==='power'){power+=powerDir*.012*dt;if(power>.98||power<.2)powerDir*=-1}if(shot){shot.p+=shot.speed*dt;keeper.dive=Math.min(1,keeper.dive+.055*dt);keeper.x+=keeper.dir*1.7*dt;if(shot.p>=1)resolve()}if(ripple>0)ripple*=.94;if(bannerTime>0)bannerTime-=dt;draw(t);gameFrame=requestAnimationFrame(frame)}
+ function launch(){stopGame();gameRunning=true;last=0;gameFrame=requestAnimationFrame(frame)}
+ canvas.addEventListener('pointerdown',tap);window.addEventListener('keydown',key);$('psAction').onclick=action;$('psLeft').onclick=()=>{aim=-.72;phase='aim';$('psAction').textContent='Lock Aim'};$('psCenter').onclick=()=>{aim=0;phase='aim';$('psAction').textContent='Lock Aim'};$('psRight').onclick=()=>{aim=.72;phase='aim';$('psAction').textContent='Lock Aim'};$('psClassic').onclick=()=>{reset('classic');draw(performance.now())};$('psEndless').onclick=()=>{reset('endless');draw(performance.now())};$('psAgain').onclick=()=>{reset(mode);draw(performance.now())};$('psMute').onclick=()=>{muted=!muted;$('psMute').textContent=muted?'♪ Sound: Off':'♪ Sound: On'};
+ penaltyCleanup=()=>{canvas.removeEventListener('pointerdown',tap);window.removeEventListener('keydown',key);timers.forEach(clearTimeout);timers=[]};reset('classic');launch();
+}
+
+async function showWeatherSearch(city){
+ resultsSection.style.display="block";quickLaunch.hidden=true;historySection.hidden=true;internalPage.hidden=true;resultsTitle.textContent=city?"Weather in "+city:"Local weather";resultCount.textContent="Live · Open-Meteo";resultsContainer.replaceChildren();fallbackContainer.replaceChildren();relatedSection.style.display="none";searchStatus.textContent="Loading live weather…";smartAnswerContainer.replaceChildren();
+ try{const w=city?await setWeatherCity(city):await getWeather();smartAnswerContainer.innerHTML=`<div class="weather-result"><h3>🌦 Live Weather · ${escapeAiHtml(w.loc.name)}</h3>${weatherMarkup(w.data,w.loc,true)}</div>`;const go=document.getElementById("weatherCityGo");go.addEventListener("click",async()=>{try{const x=await setWeatherCity(document.getElementById("weatherCityInput").value);smartAnswerContainer.innerHTML=`<div class="weather-result"><h3>🌦 Live Weather · ${escapeAiHtml(x.loc.name)}</h3>${weatherMarkup(x.data,x.loc,true)}</div>`;attachWeatherSearchControl()}catch(e){alert(e.message)}});searchStatus.textContent="Weather data by Open-Meteo · refreshed just now";function attachWeatherSearchControl(){const b=document.getElementById("weatherCityGo");if(b)b.onclick=async()=>{try{const x=await setWeatherCity(document.getElementById("weatherCityInput").value);smartAnswerContainer.innerHTML=`<div class="weather-result"><h3>🌦 Live Weather · ${escapeAiHtml(x.loc.name)}</h3>${weatherMarkup(x.data,x.loc,true)}</div>`;attachWeatherSearchControl()}catch(e){alert(e.message)}}}attachWeatherSearchControl();}catch(e){searchStatus.textContent=e.message}
+}
+// Route special commands and weather searches before the normal web-search pipeline.
+const lunaOriginalPerformSearch=performSearch;
+performSearch=async function(rawQuery){const q=String(rawQuery||"").trim();const cmd=q.toLowerCase();if(/^lunafind:\/\/(live|calc|game)$/.test(cmd)){openInternalPage(cmd.split("//")[1]);return}const match=q.match(/^weather(?:\s+in\s+(.+))?$/i);if(match){currentQuery=q;saveHistory(q);showWeatherSearch((match[1]||"").trim());return}return lunaOriginalPerformSearch(rawQuery)};
+// Home page weather shortcut and optional geolocation prompt; default remains Serdang/Kuala Lumpur.
+document.getElementById("homeLiveStrip").addEventListener("dblclick",()=>openInternalPage("live"));
+
+</script>
+
+</body>
+</html>
